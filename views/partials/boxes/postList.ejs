@@ -1,0 +1,30 @@
+<%#
+  Chronological post list, one row per post: date | title and category | teaser.
+  Params: heading, posts, total (number or null), filtered (bool: offers the way back to all posts)
+%>
+<%
+    const __list = Array.isArray(posts) ? posts : [];
+    const __categories = (typeof sidebar !== 'undefined' && sidebar && sidebar.categoryByPost) ? sidebar.categoryByPost : {};
+%>
+<div class="list-header">
+    <h1><%= heading %></h1>
+    <% if (filtered) { %><a href="/">Alle Beiträge zeigen</a><% } %>
+    <% if (typeof total === 'number') { %><span class="list-count"><%= total %> <%= total === 1 ? 'Beitrag' : 'Beiträge' %></span><% } %>
+</div>
+<div id="blogPostsList">
+    <% __list.forEach(function(post) { %>
+    <%
+        const __date = new Date(post.created_at);
+        const __lang = (post.lang && post.lang !== 'de') ? post.lang : null;
+        const __cat = __categories[post.id];
+    %>
+    <article class="blog-post-card">
+        <div class="post-meta"><time datetime="<%= __date.toISOString() %>"><%= __date.toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' }) %></time></div>
+        <h2 class="post-title"<% if (__lang) { %> lang="<%= __lang %>"<% } %>><a class="post-link" href="/blogpost/<%= post.slug || ('id/' + post.id) %>"><%= post.title || 'Untitled' %></a></h2>
+        <% if (__cat) { %><p class="post-category"><a href="/blogpost/category/<%= __cat.slug %>"><%= __cat.name %></a></p><% } %>
+        <% if (post.excerpt) { %><p class="post-excerpt"<% if (__lang) { %> lang="<%= __lang %>"<% } %>><%= post.excerpt %></p><% } %>
+    </article>
+    <% }); %>
+    <% if (__list.length === 0) { %><p class="list-empty">Hier gibt es noch keine Beiträge.</p><% } %>
+</div>
+<%- include('../pagination', { pagination: typeof pagination !== 'undefined' ? pagination : null }) %>

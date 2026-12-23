@@ -697,7 +697,11 @@ export const DatabaseService = {
       }
     }
   },
-  async getPublishedPostsForHome() {
+  /**
+   * Published posts with the beginning of their content, newest first; all of them without a limit.
+   * @param {{ limit?: number, offset?: number }} [range]
+   */
+  async getPublishedPostsForHome({ limit, offset = 0 } = {}) {
     let conn;
     try {
       conn = await getDatabasePool().getConnection();
@@ -706,7 +710,8 @@ export const DatabaseService = {
         FROM posts
         WHERE published = 1
         ORDER BY created_at DESC
-      `);
+        ${limit === undefined ? '' : 'LIMIT ? OFFSET ?'}
+      `, limit === undefined ? [] : [limit, offset]);
 
       if (!result || result.length === 0) {
         return [];
@@ -720,6 +725,24 @@ export const DatabaseService = {
     } catch (error) {
       logger.error(`Error in getPublishedPostsForHome: ${error.message}`);
       throw new databaseError(`Error in getPublishedPostsForHome: ${error.message}`, error);
+    } finally {
+      if (conn) conn.release();
+    }
+  },
+  /**
+   * All published posts without their content, newest first: enough for an index by year and for
+   * counting posts per category.
+   * @returns {Promise<Array<{id: number, slug: string, title: string, created_at: Date, category_id: number|null}>>}
+   */
+  async getPublishedPostIndex() {
+    let conn;
+    try {
+      conn = await getDatabasePool().getConnection();
+      const result = await conn.query('SELECT id, slug, title, created_at, category_id FROM posts WHERE published = 1 ORDER BY created_at DESC');
+      return (result || []).map(post => ({ ...convertBigInts(post) }));
+    } catch (error) {
+      logger.error(`Error in getPublishedPostIndex: ${error.message}`);
+      throw new databaseError(`Error in getPublishedPostIndex: ${error.message}`, error);
     } finally {
       if (conn) conn.release();
     }

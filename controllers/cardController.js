@@ -186,11 +186,11 @@ const getAllCardsAdmin = async () => {
   }
 };
 
-const getCardsPaginated = async (page) => {
-  const offset = (page - 1) * CARDS_PER_PAGE;
+const getCardsPaginated = async (page, perPage = CARDS_PER_PAGE) => {
+  const offset = (page - 1) * perPage;
   try {
     const [cards, total] = await Promise.all([
-      DatabaseService.getCardsPaginated(CARDS_PER_PAGE, offset),
+      DatabaseService.getCardsPaginated(perPage, offset),
       DatabaseService.getPublishedCardsCount(),
     ]);
     const validCards = [];

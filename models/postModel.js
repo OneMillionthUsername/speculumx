@@ -78,7 +78,8 @@ export const postSchema = Joi.object({
     mime_type: Joi.string().max(100).optional().allow(null),
     alt_text: Joi.string().max(255).optional().allow(null),
   })).optional(),
-  category_id: Joi.number().integer().required(),
+  // Must be given, but may be null: a post can lose its category (ON DELETE SET NULL)
+  category_id: Joi.number().integer().allow(null).required(),
   // Unknown or missing values become the standard layout instead of failing the whole post
   layout: Joi.any().custom(value => normalizePostLayout(value)).optional(),
   category: Joi.object({

@@ -1,0 +1,72 @@
+/* ============================================================
+   BOXES THEME — design tokens
+   White boxes with 1px borders on a solid ground, web-safe colours,
+   Verdana, no radii, no shadows: the CSS layouts of the early 2000s.
+
+   Every colour of the theme is a variable in this file. A dark mode
+   is a second block that redefines the colours below, nothing else.
+
+   The names in the second half are those of the soft theme
+   (themes/soft/backdrops.css and tokens.css), because its content.css,
+   admin.css and tinymce-content.css are used here as well.
+   ============================================================ */
+
+:root {
+    /* Ground, header and box titles */
+    --ground: #669999;
+    --head: #ffcc33;
+    --head-ink: #000000;
+    --box-head: #cccccc;
+    --quote: #ffffcc;
+    --hover: #ffcc33;
+    --hover-ink: #000000;
+    --invert: #000000;            /* current menu item, buttons */
+    --invert-ink: #ffffff;
+
+    /* Shared with the soft theme's stylesheets */
+    --surface: #ffffff;
+    --surface-2: #ffffff;
+    --surface-solid: #ffffff;
+    --surface-sunken: #f3f3f3;
+    --line: #000000;
+    --line-strong: #000000;
+    --text: #000000;
+    --text-dim: #555555;
+    --text-faint: #666666;
+    --accent: #003399;
+    --accent-strong: #003399;
+    --accent-ink: #ffffff;
+    --tone-1: #993300;
+    --tone-2: #663300;
+    --tone-3: #336633;
+    --tone-4: #663366;
+    --danger: #990000;
+    --success: #336633;
+    --warning: #663300;
+    --info: #003399;
+    --shadow-rgb: 0 0 0;
+    --overlay: rgba(0, 0, 0, 0.5);
+
+    --font-text: Verdana, 'DejaVu Sans', Geneva, sans-serif;
+    --font-ui: Verdana, 'DejaVu Sans', Geneva, sans-serif;
+    --font-code: 'Courier New', 'Liberation Mono', monospace;
+
+    --r-xs: 0;
+    --r-sm: 0;
+    --r-md: 0;
+    --r-lg: 0;
+    --r-xl: 0;
+    --r-pill: 0;
+    --shadow-1: none;
+    --shadow-2: none;
+    --shadow-3: none;
+    --ease: linear;
+    --t-fast: 0ms;
+    --t-base: 0ms;
+
+    /* Layout */
+    --gap: 10px;
+    --gutter: 0;
+    --reading-max: 46rem;         /* about 80 characters */
+    --meta: 9.5rem;               /* date column beside a post */
+}

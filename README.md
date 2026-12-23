@@ -15,7 +15,7 @@ Moderne Blog-Plattform auf Basis von Node.js, Express 5 und MariaDB mit SSR (EJS
 - Blogposts mit Slugs, Archiv, Kategorie-Filter und „Most Read“
 - Kommentar-Funktion (SSR + API)
 - Volltextsuche über Titel, Inhalt und Tags (SSR + Live-Vorschläge)
-- Wählbare Themes mit austauschbaren Hintergründen (`soft`, `radical`)
+- Wählbare Themes (`boxes`, `soft`, `radical`)
 - Karten-/Info-Elemente (Cards) inkl. API und SSR-Routen
 - Wöchentlich automatisch erzeugte Card-Entwürfe aus Hacker News und RSS-Feeds (siehe unten)
 - Medien-Upload mit Multer + Dateityp-Prüfung
@@ -29,12 +29,13 @@ Das Aussehen der öffentlichen Seiten wird über eine Theme-Registry (`config/th
 
 | Variable | Werte | Standard |
 | --- | --- | --- |
-| `BLOG_THEME` | `soft` (hell, weich, matt) · `radical` (das bisherige dunkle Design, unverändert) | `soft` |
+| `BLOG_THEME` | `boxes` (weiße Kästen mit 1-Pixel-Rahmen auf Petrol, im Stil früher CSS-Layouts) · `soft` (hell, weich, matt) · `radical` (das ursprüngliche dunkle Design) | `boxes` |
 | `BLOG_BACKDROP` | nur für `soft`: `herbst` (Allee) · `herbst-himmel` · `herbst-wald` · `herbst-baeume` · `winter` · `nebel` · `fruehling` · `sommer` | `herbst` |
 
 Ungültige Werte fallen auf den Standard zurück und werden beim Start im Log gemeldet. Umgeschaltet wird per Umgebungsvariable und Neustart, z. B. `BLOG_THEME=radical` für das alte Design.
 
-- **Hintergrund tauschen:** Jeder Hintergrund ist ein Farbblock in `public/assets/css/themes/soft/backdrops.css` (`[data-backdrop="…"]`). Seiten, Flächen, Akzente und Text leiten sich daraus ab. Ein neuer Hintergrund ist ein kopierter Block plus ein Eintrag in `config/themes.js`.
+- **Theme `boxes`:** volle Seitenbreite mit Menü links und Seitenleiste rechts (Themen, Fundstücke = Cards, je drei mit Blättern), Schrift Verdana ohne Webfonts. Die Startseite ist die vollständige, chronologische Beitragsliste (`postsOnHome`): `/posts` leitet dorthin weiter, und das Archiv ist ein Verzeichnis aller Beiträge nach Jahr. Die Daten der Seitenleiste lädt `middleware/sidebarMiddleware.js`. Alle Farben stehen als Variablen in `public/assets/css/themes/boxes/tokens.css`; ein Dunkelmodus wäre ein zweiter Block mit anderen Werten. Gestaltungselemente der Beiträge und Admin-Seiten nutzen die Stylesheets von `soft` mit.
+- **Hintergrund tauschen (`soft`):** Jeder Hintergrund ist ein Farbblock in `public/assets/css/themes/soft/backdrops.css` (`[data-backdrop="…"]`). Seiten, Flächen, Akzente und Text leiten sich daraus ab. Ein neuer Hintergrund ist ein kopierter Block plus ein Eintrag in `config/themes.js`.
 - **Foto als Hintergrund:** Ein Hintergrund kann zusätzlich ein Foto tragen (`--bd-photo-lg`, optional `--bd-photo-sm` für schmale Bildschirme, `--bd-photo-y`, `--bd-veil` in `backdrops.css`). Das Foto liegt unter den Farbflächen und wird von ihnen weich getönt. Die Herbst-Varianten tragen Fotos von Pexels (Pexels-Lizenz). Fotos importiert `npm run import:backdrops` aus `scripts/backdrop-photos.json` (in eingeschränkten Umgebungen mit `NODE_USE_ENV_PROXY=1`) (Download, WebP in zwei Größen, Helligkeitsprüfung); den Bildnachweis (`credit` in `config/themes.js`) zeigt der Footer. Nur lizenzfreie Fotos verwenden (z. B. Pexels-, Unsplash- oder Pixabay-Lizenz, CC0).
 - **Neues Theme:** CSS unter `public/assets/css/themes/<id>/` anlegen, Eintrag in `THEMES` ergänzen, Navbar-Partial bei Bedarf eigenständig (`views/partials/navbar<Name>.ejs`).
 - **CSP:** Theme-Skripte liegen als externe Dateien unter `/assets/js/…` (keine Inline-Handler, Inline-Skripte nur mit Nonce).
@@ -56,7 +57,7 @@ Ungültige Werte fallen auf den Standard zurück und werden beim Start im Log ge
 ## Suche
 
 - `GET /search?q=…` durchsucht veröffentlichte Posts nach Titel, Inhalt und Tags (alle Wörter müssen vorkommen; Groß-/Kleinschreibung und Akzente werden ignoriert), sortiert nach Relevanz (Titel vor Tags vor Inhalt), paginiert und mit hervorgehobenen Treffern.
-- `GET /api/blogpost/search?q=…` liefert Vorschläge für die Live-Suche in der Navbar des `soft`-Themes (`/` fokussiert das Suchfeld).
+- `GET /api/blogpost/search?q=…` liefert Vorschläge für die Live-Suche in der Navigation der Themes `boxes` und `soft` (`/` fokussiert das Suchfeld).
 - Die bestehende Tag-Suche (`/blogpost/tag/:tag`) bleibt erhalten.
 
 ## Wöchentliche Cards

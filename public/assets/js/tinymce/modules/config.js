@@ -5,7 +5,7 @@ import { getAssetVersion } from '../../config.js';
 import { uploadImageMultipart } from './upload.js';
 import { setupCustomButtons } from './buttons.js';
 import { setupDesign, getDesignFormats, getDesignStyleFormats } from './design.js';
-import { applyTinyMCETheme, isSoftTheme } from './theme.js';
+import { applyTinyMCETheme, isBoxesTheme, isSoftTheme } from './theme.js';
 
 // Fraunces/DM Mono for the soft theme's editor content (the iframe does not share the page's fonts)
 const SOFT_FONTS_URL = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=DM+Mono:wght@400;500&display=swap';
@@ -17,7 +17,8 @@ const SOFT_FONTS_URL = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,o
 export function getTinyMCEConfig() {
   const assetVersion = (typeof getAssetVersion === 'function' && getAssetVersion()) || '';
   const cacheSuffix = assetVersion ? `?v=${encodeURIComponent(assetVersion)}` : '';
-  const soft = isSoftTheme();
+  const boxes = isBoxesTheme();
+  const light = isSoftTheme() || boxes;
   
   return {
     selector: '#content',
@@ -37,11 +38,12 @@ export function getTinyMCEConfig() {
     // Skin and icons configuration (local, copied via postinstall)
     skin_url: '/assets/js/tinymce/skins/ui/oxide',
     // The light skin ("oxide") is used for both themes; only the content differs
-    content_css: soft ? [
+    content_css: light ? [
       '/assets/js/tinymce/skins/content/default/content.min.css',
-      SOFT_FONTS_URL,
+      ...(boxes ? [] : [SOFT_FONTS_URL]),
       '/assets/css/themes/soft/tinymce-content.css',
       '/assets/css/themes/soft/content.css',
+      ...(boxes ? ['/assets/css/themes/boxes/tinymce-content.css'] : []),
     ] : [
       '/assets/js/tinymce/skins/content/default/content.min.css',
       'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Crimson+Text:wght@400;600;700&display=swap',
@@ -240,7 +242,7 @@ export function getTinyMCEConfig() {
         var doc = editor.getDoc();
         // The browser only hyphenates (justified paragraphs) when it knows the language
         if (doc && doc.documentElement && !doc.documentElement.lang) doc.documentElement.lang = 'de';
-        if (!soft && doc && doc.head) {
+        if (!light && doc && doc.head) {
           var link = doc.createElement('link');
           link.rel = 'stylesheet';
           link.href = 'https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-okaidia.min.css';

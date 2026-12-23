@@ -1,0 +1,43 @@
+<%# Header and navigation of the "boxes" theme. The live search is /assets/js/themes/soft/navigation.js (same ids as navbarSoft) %>
+<% function __safeJson(obj) { try { const s = JSON.stringify(obj); return s.replace(/</g, '\\u003c').replace(/-->/g, '--\\u003e').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); } catch (e) { return 'null'; } } %>
+<%
+    const __isAdmin = (typeof isAdmin !== 'undefined') ? !!isAdmin : false;
+    const __assetVersion = (typeof assetVersion !== 'undefined') ? String(assetVersion || '') : '';
+    const __path = (typeof currentPath === 'string' && currentPath) ? currentPath : '/';
+    const __under = (prefix) => __path === prefix || __path.startsWith(prefix + '/');
+    const __inAdmin = __under('/admin') || __under('/createPost') || __under('/cards') || __under('/blogpost/admin') || __under('/blogpost/update');
+    const __items = [
+        // Posts, categories and tags all belong to the blog, which is the home page
+        { href: '/', label: 'Blog', current: __path === '/', section: __under('/blogpost') && !__under('/blogpost/archive') && !__inAdmin },
+        { href: '/blogpost/archive', label: 'Archiv', current: __path === '/blogpost/archive', section: false },
+        { href: '/about', label: 'Kontakt', current: __path === '/about', section: false },
+    ];
+    if (__isAdmin) __items.push({ href: '/admin', label: 'Admin', current: __path === '/admin', section: __inAdmin });
+    const __searchValue = (typeof searchQuery === 'string') ? searchQuery : '';
+%>
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<header class="site-header">
+    <a class="brand" href="/" aria-label="Sub specie aeternitatis – Startseite">Sub specie aeternitatis</a>
+</header>
+<nav class="site-nav" aria-label="Hauptnavigation">
+    <% __items.forEach(function(item) { %>
+    <a href="<%= item.href %>"<% if (item.current) { %> aria-current="page"<% } else if (item.section) { %> aria-current="true"<% } %>><%= item.label %></a>
+    <% }); %>
+    <% if (__isAdmin && typeof csrfToken !== 'undefined' && csrfToken) { %>
+    <form id="admin-logout-form" class="nav-logout" method="POST" action="/auth/logout">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit">Logout</button>
+    </form>
+    <% } %>
+    <form class="nav-search" id="nav-search-form" role="search" aria-label="Blog durchsuchen" action="/search" method="GET">
+        <label class="sr-only" for="nav-search-input">Blog durchsuchen</label>
+        <input id="nav-search-input" class="nav-search-input" type="search" name="q" value="<%= __searchValue %>"
+               placeholder="Suchen" autocomplete="off" maxlength="100" enterkeyhint="search"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="nav-search-results">
+        <ul class="search-suggestions" id="nav-search-results" role="listbox" aria-label="Suchvorschläge" hidden></ul>
+        <div class="sr-only" id="nav-search-status" role="status" aria-live="polite"></div>
+    </form>
+</nav>
+<script id="server-config" type="application/json"<% if (typeof nonce !== 'undefined') { %> nonce="<%= String(nonce) %>"<% } %>>
+    <%- __safeJson({ isAdmin: __isAdmin, assetVersion: __assetVersion }) %>
+</script>

@@ -8,7 +8,7 @@ import { DatabaseService } from '../databases/mariaDB.js';
 import { PostControllerException } from '../models/customExceptions.js';
 import logger from '../utils/logger.js';
 import crypto from 'crypto';
-import { cleanPostContent } from '../public/assets/js/shared/text.js';
+import { cleanPostContent, decodeHtmlEntities } from '../public/assets/js/shared/text.js';
 
 // Lightweight posts checksum/version - updated on mutations to avoid hashing full payload
 /**
@@ -470,7 +470,12 @@ const getPostByIdForEdit = async (postId) => {
   }
 };
 
+/** All published posts (id, slug, title, date), newest first; see DatabaseService.getPublishedPostIndex. */
+const getPostIndex = async () => (await DatabaseService.getPublishedPostIndex())
+  .map(post => ({ ...post, title: decodeHtmlEntities(post.title || '') }));
+
 export default {
+  getPostIndex,
   getPostBySlug,
   createPost,
   getPostById,

@@ -4,6 +4,9 @@
 %>
 
 <% const __soft = typeof theme !== 'undefined' && theme && theme.id === 'soft'; %>
+<% if (typeof theme !== 'undefined' && theme && theme.postsOnHome) { %>
+<%- include('partials/boxes/postList', { heading: 'Blog', posts: typeof posts !== 'undefined' ? posts : [], total: typeof total !== 'undefined' ? total : null, filtered: false }) %>
+<% } else { %>
 <% if (__soft) { %>
 <div class="header-section header-section--soft">
     <%- include('partials/homeHero') %>
@@ -159,4 +162,4 @@
         <%- include('partials/pagination', { pagination: cardsPagination }) %>
     <% } %>
 </section>
-
+<% } %>

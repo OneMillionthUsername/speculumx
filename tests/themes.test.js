@@ -3,9 +3,16 @@ import { describe, it, expect } from '@jest/globals';
 import { THEMES, DEFAULT_THEME, resolveTheme } from '../config/themes.js';
 
 describe('resolveTheme', () => {
-  it('defaults to the soft theme with the herbst backdrop', () => {
+  it('defaults to the boxes theme, which has no backdrops', () => {
     const theme = resolveTheme('', '');
     expect(theme.id).toBe(DEFAULT_THEME);
+    expect(theme.id).toBe('boxes');
+    expect(theme.backdrop).toBeNull();
+    expect(theme.warnings).toEqual([]);
+  });
+
+  it('keeps the soft theme selectable, with herbst as its default backdrop', () => {
+    const theme = resolveTheme('soft', '');
     expect(theme.id).toBe('soft');
     expect(theme.backdrop).toBe('herbst');
     expect(theme.warnings).toEqual([]);
@@ -51,17 +58,18 @@ describe('resolveTheme', () => {
   });
 
   it('falls back and reports unknown values instead of throwing', () => {
-    const theme = resolveTheme('neon', 'karneval');
-    expect(theme.id).toBe('soft');
-    expect(theme.backdrop).toBe('herbst');
-    expect(theme.warnings).toHaveLength(2);
-    expect(theme.warnings[0]).toMatch(/BLOG_THEME "neon"/);
-    expect(theme.warnings[1]).toMatch(/BLOG_BACKDROP "karneval"/);
+    const unknownTheme = resolveTheme('neon', '');
+    expect(unknownTheme.id).toBe(DEFAULT_THEME);
+    expect(unknownTheme.warnings).toEqual([expect.stringMatching(/BLOG_THEME "neon"/)]);
+
+    const unknownBackdrop = resolveTheme('soft', 'karneval');
+    expect(unknownBackdrop.backdrop).toBe('herbst');
+    expect(unknownBackdrop.warnings).toEqual([expect.stringMatching(/BLOG_BACKDROP "karneval"/)]);
   });
 
   it('does not resolve inherited object keys as themes', () => {
-    expect(resolveTheme('constructor', '').id).toBe('soft');
-    expect(resolveTheme('__proto__', '').id).toBe('soft');
+    expect(resolveTheme('constructor', '').id).toBe(DEFAULT_THEME);
+    expect(resolveTheme('__proto__', '').id).toBe(DEFAULT_THEME);
   });
 
   it('lists a stylesheet and a navbar partial for every theme', () => {

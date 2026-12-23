@@ -1,0 +1,124 @@
+/* ============================================================
+   BOXES THEME — pages: archive, reading view, comments, contact,
+   search, errors. Loaded after the soft theme's content.css and
+   admin.css, whose few leftovers of the soft look end here.
+   ============================================================ */
+
+/* ── Archive: every post by year ── */
+.archive-index { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 20px 28px; margin-top: 12px; }
+.archive-index h2 { margin: 0; padding-bottom: 4px; border-bottom: 1px solid var(--line); font-size: 20px; }
+.archive-index ul { margin: 0; padding: 0; list-style: none; }
+.archive-index li { display: grid; grid-template-columns: 4em minmax(0, 1fr); padding: 7px 0; }
+.archive-index time { color: var(--text-dim); font-size: 13px; }
+
+/* ── Reading view: date column | text | free space for notes and wide images ──
+   .post-body is the size container named "post" (see soft/content.css), so 100cqi is text plus free space. */
+#blogpost-content { --measure: var(--reading-max); }
+#blogpost-content.post-layout-wide { --measure: 60rem; }
+#post-article { display: grid; grid-template-columns: var(--meta) minmax(0, 1fr); gap: 0 28px; }
+#post-article .post-header { display: contents; }
+#post-article .post-title { grid-column: 2; margin: 0 0 18px; font-size: clamp(26px, 3.4vw, 46px); letter-spacing: -0.03em; line-height: 1.1; overflow-wrap: break-word; }
+.post-meta-info { grid-column: 1; grid-row: 1 / span 3; padding-top: 8px; font-size: 13px; }
+.post-meta-info > div { margin-bottom: 10px; }
+.post-body { grid-column: 2; container: post / inline-size; }
+#post-article .post-footer { grid-column: 2; max-width: var(--measure); }
+.tags-label { margin-right: 4px; }
+.comments-section { max-width: var(--reading-max); margin: 24px 0 0 calc(var(--meta) + 28px); }
+
+.post-content { display: flow-root; max-width: var(--measure); font-size: clamp(15px, 1.05vw, 18px); line-height: 1.7; overflow-wrap: break-word; }
+.post-content > :first-child { margin-top: 0; }
+.post-content :is(p, ul, ol) { margin: 0 0 1.2em; }
+.post-content li :is(p, ul, ol) { margin-bottom: 0; }
+.post-content :is(h1, h2, h3, h4, h5, h6) { margin: 1.6em 0 0.4em; }
+.post-content h1 { font-size: 1.4em; }
+.post-content h2 { font-size: 1.2em; }
+.post-content :is(h3, h4, h5, h6) { font-size: 1.05em; }
+.post-content :is(ul, ol) { padding-left: 1.6em; }
+.post-content img, .preview-box img { display: block; margin: 1.4em 0; border: 1px solid var(--line); }
+:is(.post-content, .preview-box) blockquote:not(.pc-pullquote, .pc-epigraph) { margin: 0 0 1.2em; padding: 12px 16px; border: 1px solid var(--line); background: var(--quote); }
+.post-content blockquote > :last-child { margin-bottom: 0; }
+.post-content table { display: block; width: fit-content; max-width: 100%; margin: 0 0 1.2em; overflow-x: auto; border-collapse: collapse; font-size: 0.93em; }
+.post-content :is(th, td) { padding: 6px 10px; border: 1px solid var(--line); text-align: left; }
+.post-content th { background: var(--box-head); }
+:is(.post-content, .preview-box) code { font-family: var(--font-code); font-size: 0.95em; }
+:is(.post-content, .preview-box) pre { margin: 0 0 1.2em; padding: 12px; overflow-x: auto; border: 1px dashed var(--line); font: 14px/1.5 var(--font-code); tab-size: 4; }
+:is(.post-content, .preview-box) pre code { font: inherit; }
+
+/* Syntax colours (Prism token classes) on white */
+.token.comment, .token.prolog, .token.doctype, .token.cdata { color: #666666; font-style: italic; }
+.token.property, .token.tag, .token.constant, .token.symbol, .token.deleted, .token.boolean, .token.number { color: #993300; }
+.token.selector, .token.attr-name, .token.string, .token.char, .token.builtin, .token.inserted, .token.attr-value { color: #336633; }
+.token.atrule, .token.keyword, .token.important { color: #663366; }
+.token.function, .token.class-name, .token.regex, .token.variable { color: #003399; }
+.token.important, .token.bold { font-weight: bold; }
+.token.italic { font-style: italic; }
+
+/* Design elements (soft/content.css): the text is set left, so wide images grow and notes hang to the right only */
+:is(.post-content, .preview-box) figure.image:not(.align-left, .align-right, .align-center) { margin-inline: 0; }
+.post-content figcaption { text-align: left; }
+:is(.post-content, .preview-box) aside.pc-margin { padding: 8px 0 0; border: 0; border-top: 1px dotted var(--line); color: var(--text); font-size: 13px; }
+@supports (width: 1cqi) {
+    #post-article .post-content > :is(img, figure, table, section, aside, blockquote).pc-wide,
+    #post-article .post-content > p > img.pc-wide { width: 100cqi; margin-inline: 0; }
+}
+@container post (width > 30rem) {
+    #post-article .post-content > :is(img, figure, blockquote.pc-pullquote).align-left,
+    #post-article .post-content > p > img.align-left { margin-left: 0; }
+    #post-article .post-content > :is(img, figure, blockquote.pc-pullquote).align-right,
+    #post-article .post-content > p > img.align-right { margin-right: 0; }
+    #post-article .post-content > aside.pc-margin {
+        margin-right: calc(-1 * clamp(0px, 100cqi - 100%, 15rem + var(--pc-gap)));
+    }
+}
+
+/* ── Comments ── */
+.comments-divider { display: none; }
+.comments-section { padding-top: 16px; border-top: 1px solid var(--line); }
+.comment-form-container, .comments-list-container { margin-bottom: 24px; }
+.comment-item { padding: 12px 0; border-top: 1px solid var(--line); }
+.comment-header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-bottom: 4px; }
+.comment-username { font-weight: bold; }
+.comment-time { color: var(--text-dim); font-size: 13px; }
+.comment-text { white-space: pre-line; overflow-wrap: anywhere; }
+.comment-delete-btn { margin-left: auto; }
+
+/* ── Contact and legal pages ── */
+.about-content, .container.my-5 .col-lg-8 { max-width: var(--reading-max); }
+.about-intro-row { display: flex; align-items: flex-start; gap: 24px; }
+.about-subtitle { margin: 24px 0 8px; font-size: 16px; font-weight: bold; }
+.about-intro-row .about-subtitle { margin-top: 0; }
+.about-list { padding-left: 1.6em; }
+.about-quote { margin: 20px 0; padding: 12px 16px; border: 1px solid var(--line); background: var(--quote); }
+.about-quote footer { margin-top: 8px; font-size: 13px; }
+.author-box { flex: none; margin: 0; border: 1px solid var(--line); text-align: center; }
+.author-img { display: block; width: 130px; border-bottom: 1px solid var(--line); }
+.author-name { margin: 0; padding: 4px; background: var(--box-head); font-size: 13px; }
+@media (max-width: 620px) { .about-intro-row { flex-direction: column; } }
+
+/* ── Search, most read, errors ── */
+.search-header { margin-bottom: 14px; }
+.search-page-form { display: flex; flex-wrap: wrap; gap: 8px; max-width: var(--reading-max); }
+.search-page-input { flex: 1 1 220px; width: auto; }
+.search-summary { margin: 10px 0 0; }
+.most-read-item { padding: 14px 0; border-top: 1px solid var(--line); }
+.most-read-item h2 { margin: 0; font-size: 17px; }
+.most-read-item p { margin: 0; }
+.most-read-content p:not(.post-excerpt) { color: var(--text-dim); font-size: 13px; }
+.rank { display: none; }
+.error-alert { max-width: var(--reading-max); margin: 0; }
+.error-icon { display: none; }
+.error-alert .alert-heading { font-size: 22px; }
+
+/* ── Admin pages: flat instead of tinted ── */
+.admin-panel-card, .stats-kpi-card { background: var(--surface); }
+.admin-panel-card:hover { transform: none; background: var(--hover); color: var(--hover-ink); border-color: var(--line); }
+.create-page-container { max-width: none; }
+.create-form-section { padding: 0; border: 0; }
+.create-form .form-group { max-width: none; }
+
+@media (max-width: 1000px) {
+    #post-article { grid-template-columns: minmax(0, 1fr); }
+    #post-article .post-title, .post-meta-info, .post-body, #post-article .post-footer { grid-column: 1; grid-row: auto; }
+    .post-meta-info { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 0; }
+    .comments-section { margin-left: 0; }
+}

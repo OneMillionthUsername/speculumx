@@ -1,0 +1,48 @@
+<%# Sidebar of the "boxes" theme. Param: sidebar (middleware/sidebarMiddleware.js) %>
+<%
+    const __cardsUrl = (page) => '/?cardsPage=' + page + sidebar.cardsLinkParams + '#fundstuecke';
+%>
+<aside class="site-sidebar" aria-label="Themen und Fundstücke">
+    <% if (sidebar.categories.length > 0) { %>
+    <section>
+        <h2>Themen</h2>
+        <ul class="sidebar-list">
+            <% sidebar.categories.forEach(function(category) { %>
+            <li><a href="/blogpost/category/<%= category.slug %>"><%= category.name %></a> (<%= category.count %>)</li>
+            <% }); %>
+        </ul>
+    </section>
+    <% } %>
+    <% if (sidebar.cards.length > 0) { %>
+    <section id="fundstuecke">
+        <h2>Fundstücke</h2>
+        <div class="find-cards">
+            <% sidebar.cards.forEach(function(card) { %>
+            <%
+                // Uploaded images have a -344 and a -688 variant; external ones are used as they are
+                const __local = card.img_link && !card.img_link.startsWith('http');
+                const __base = __local ? card.img_link.replace(/\.[^./]+$/, '') : null;
+            %>
+            <a class="find-card" href="<%= card.link %>" target="_blank" rel="noopener noreferrer">
+                <% if (card.img_link) { %>
+                <img src="<%= __local ? __base + '-344.webp' : card.img_link %>"<% if (__local) { %> srcset="<%= __base %>-344.webp 344w, <%= __base %>-688.webp 688w" sizes="(max-width: 620px) 100vw, 230px"<% } %> width="344" height="229" alt="" loading="lazy" decoding="async">
+                <% } %>
+                <span class="find-card-title"><%= card.title %></span>
+                <% if (card.subtitle) { %><span class="find-card-text"><%= card.subtitle %></span><% } %>
+            </a>
+            <% }); %>
+        </div>
+        <% if (sidebar.cardsTotalPages > 1) { %>
+        <nav class="find-pages" aria-label="Weitere Fundstücke">
+            <% if (sidebar.cardsPage > 1) { %><a href="<%= __cardsUrl(sidebar.cardsPage - 1) %>">Neuere</a><% } else { %><span class="is-disabled">Neuere</span><% } %>
+            <span><%= sidebar.cardsPage %> von <%= sidebar.cardsTotalPages %></span>
+            <% if (sidebar.cardsPage < sidebar.cardsTotalPages) { %><a href="<%= __cardsUrl(sidebar.cardsPage + 1) %>">Ältere</a><% } else { %><span class="is-disabled">Ältere</span><% } %>
+        </nav>
+        <% } %>
+    </section>
+    <% } %>
+    <section>
+        <h2>Über</h2>
+        <p>Ein Blog über Philosophie und alles, was mich sonst so interessiert.</p>
+    </section>
+</aside>

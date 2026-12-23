@@ -1,0 +1,28 @@
+<%# Every post by year, titles only. Params: posts (newest first), archiveYears (all years that have posts) %>
+<%
+    const __years = [];
+    (Array.isArray(posts) ? posts : []).forEach(function(post) {
+        const year = new Date(post.created_at).getFullYear();
+        if (!__years.length || __years[__years.length - 1].year !== year) __years.push({ year: year, posts: [] });
+        __years[__years.length - 1].posts.push(post);
+    });
+    const __oneYear = __years.length === 1 && Array.isArray(archiveYears) && archiveYears.length > 1;
+%>
+<div class="list-header">
+    <h1>Archiv</h1>
+    <% if (__oneYear) { %><a href="/blogpost/archive">Alle Jahre zeigen</a><% } %>
+</div>
+<div class="archive-index" id="archivePosts">
+    <% __years.forEach(function(group) { %>
+    <section>
+        <h2><a href="/blogpost/archive?year=<%= group.year %>"><%= group.year %></a></h2>
+        <ul>
+            <% group.posts.forEach(function(post) { %>
+            <% const __date = new Date(post.created_at); %>
+            <li><time datetime="<%= __date.toISOString() %>"><%= __date.getDate() %>.<%= __date.getMonth() + 1 %>.</time> <a href="/blogpost/<%= post.slug || ('id/' + post.id) %>"><%= post.title %></a></li>
+            <% }); %>
+        </ul>
+    </section>
+    <% }); %>
+    <% if (__years.length === 0) { %><p class="list-empty">Hier gibt es noch keine Beiträge.</p><% } %>
+</div>

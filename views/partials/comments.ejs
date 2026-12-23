@@ -1,9 +1,9 @@
 <!-- Comments partial: renders comment form and list for a post. Expects `post` to be defined -->
 <%
-    // Under the post's h1 the soft theme uses h2/h3; the original theme keeps its h3/h4 (its CSS is tag based)
-    const __soft = typeof theme !== 'undefined' && theme && theme.id === 'soft';
-    const __hTitle = __soft ? 'h2' : 'h3';
-    const __hSub = __soft ? 'h3' : 'h4';
+    // Under the post's h1 the comments use h2/h3; the original theme keeps its h3/h4 (its CSS is tag based)
+    const __outline = typeof theme !== 'undefined' && theme && theme.id !== 'radical';
+    const __hTitle = __outline ? 'h2' : 'h3';
+    const __hSub = __outline ? 'h3' : 'h4';
 %>
 <section id="comments-section" class="comments-section">
     <div class="comments-divider">

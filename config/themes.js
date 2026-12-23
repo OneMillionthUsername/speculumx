@@ -2,7 +2,7 @@
  * Theme registry.
  *
  * A theme bundles everything that differs between two looks of the blog:
- * web fonts, stylesheets, extra scripts and the navbar partial. views/layout.ejs reads the
+ * web fonts, stylesheets, extra scripts and the navbar partial (plus, optionally, a sidebar and a footer). views/layout.ejs reads the
  * active theme from `res.locals.theme` and renders only what the registry lists, so the
  * views themselves stay theme-agnostic.
  *
@@ -11,6 +11,12 @@
  * Add a backdrop to an existing theme: add a [data-backdrop="<id>"] block to that theme's
  * backdrops.css and list the id in its `backdrops`. A backdrop that uses a photograph carries a
  * `credit: { author, license, url }`, which the footer shows (see scripts/import-backdrop-photos.mjs).
+ *
+ * Optional fields:
+ *   sidebar, footer  partials; a theme with a sidebar gets its data from middleware/sidebarMiddleware.js
+ *   postsOnHome      the home page is the complete, paginated post list; /posts leads there and the archive
+ *                    is an index of all posts by year
+ *   cardsPerPage     cards shown at a time in the sidebar
  */
 
 const FONTS_RADICAL = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&display=swap';
@@ -19,6 +25,32 @@ const FONTS_RADICAL = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:it
 const FONTS_SOFT = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=DM+Mono:wght@400;500&display=swap';
 
 export const THEMES = Object.freeze({
+  // Bordered boxes on a solid colour, after the CSS layouts of the early 2000s. System fonts only.
+  // It fills the variables of the soft theme, so the editor's design elements and the admin pages are shared.
+  boxes: Object.freeze({
+    id: 'boxes',
+    label: 'Kästen',
+    fontsUrl: null,
+    colorScheme: 'light',
+    stylesheets: Object.freeze([
+      '/assets/css/themes/boxes/tokens.css',
+      '/assets/css/themes/boxes/base.css',
+      '/assets/css/themes/soft/content.css',
+      '/assets/css/themes/soft/admin.css',
+      '/assets/css/themes/boxes/pages.css',
+    ]),
+    scripts: Object.freeze(['/assets/js/themes/soft/navigation.js']),
+    navbar: 'partials/boxes/navbar',
+    sidebar: 'partials/boxes/sidebar',
+    footer: 'partials/boxes/footer',
+    postsOnHome: true,
+    cardsPerPage: 3,
+    prismStylesheet: null, // pages.css ships its own syntax colours
+    tinymceContentCss: false,
+    backdrops: Object.freeze([]),
+    defaultBackdrop: null,
+  }),
+
   // The original dark theme (public/assets/css/main.css). Kept unchanged; content.css only adds the
   // editor's design elements (side images, boxes, ornaments, …) in its look.
   radical: Object.freeze({
@@ -69,7 +101,7 @@ export const THEMES = Object.freeze({
   }),
 });
 
-export const DEFAULT_THEME = 'soft';
+export const DEFAULT_THEME = 'boxes';
 
 // Spellings people are likely to put into an env file.
 const BACKDROP_ALIASES = Object.freeze({
@@ -90,8 +122,9 @@ function normalize(value) {
  *
  * @param {string} [themeName]    value of BLOG_THEME
  * @param {string} [backdropName] value of BLOG_BACKDROP
- * @returns {{ id: string, label: string, fontsUrl: string, colorScheme: 'light'|'dark'|null, stylesheets: readonly string[],
- *   scripts: readonly string[], navbar: string, prismStylesheet: string|null,
+ * @returns {{ id: string, label: string, fontsUrl: string|null, colorScheme: 'light'|'dark'|null, stylesheets: readonly string[],
+ *   scripts: readonly string[], navbar: string, sidebar?: string, footer?: string, postsOnHome?: boolean,
+ *   cardsPerPage?: number, prismStylesheet: string|null,
  *   tinymceContentCss: boolean, backdrops: readonly {id: string, label: string}[],
  *   backdrop: string|null, photoCredit: { author: string, license: string, url: string }|null,
  *   warnings: string[] }}
