@@ -1,10 +1,10 @@
 // TinyMCE Script Loader Module
-// Handles loading TinyMCE from various sources (local, jsDelivr, Tiny Cloud)
+// Handles loading TinyMCE from this server
 
 import { showNotification } from '../../common.js';
 
 /**
- * Load TinyMCE script from local, jsDelivr, or Tiny Cloud
+ * Load TinyMCE script from this server
  * @returns {Promise<boolean>}
  */
 export async function loadTinyMceScript() {
@@ -16,7 +16,7 @@ export async function loadTinyMceScript() {
 }
 
 /**
- * Try loading TinyMCE from local paths or jsDelivr
+ * Try loading TinyMCE from local paths
  * @returns {Promise<boolean>}
  */
 async function tryLocalTinyMCE() {

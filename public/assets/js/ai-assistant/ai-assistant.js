@@ -6,10 +6,7 @@
 // All AI calls go through the server-proxied endpoint `/api/ai/generate`.
 // The API key never leaves the server.
 
-// DOMPurify handling: prefer a synchronous check of `window.DOMPurify` so
-// UI actions (and tests) are not blocked by network imports. We also start a
-// background attempt to load the ESM build from CDN so that DOMPurify becomes
-// available later if possible.
+// DOMPurify is loaded by views/layout.ejs from this server (/vendor/dompurify.min.js).
 function getDOMPurifySync() {
   if (typeof window === 'undefined') return null;
   return (typeof window.DOMPurify !== 'undefined') ? window.DOMPurify : null;
@@ -41,27 +38,6 @@ function safeUpdatePreview() {
   }
 }
 
-// Background loader: try to populate window.DOMPurify asynchronously. This
-// does not block UI actions; it only helps populate the global if possible.
-async function preloadDOMPurify() {
-  if (typeof window === 'undefined') return;
-  if (window.DOMPurify) return; // already present
-  try {
-    const mod = await import('https://cdn.jsdelivr.net/npm/dompurify@3.2.7/dist/purify.es.js');
-    if (mod && mod.default) {
-      try {
-        window.DOMPurify = mod.default(window);
-      } catch {
-        // ignore
-      }
-    }
-  } catch {
-    // do not spam warnings; silently ignore CDN failures
-  }
-}
-
-// Start background preload (best-effort)
-try { preloadDOMPurify(); } catch { /* ignore */ }
 import { makeApiRequest } from '../api.js';
 import { showAlertModal, showNotification, escapeHtml } from '../common.js';
 import { registerAction } from '../actions/actionRegistry.js';

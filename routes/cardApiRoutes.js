@@ -5,6 +5,7 @@ import { globalLimiter, strictLimiter } from '../utils/limiters.js';
 import { authenticateToken, requireAdmin } from '../middleware/authMiddleware.js';
 import { celebrate, Joi, Segments } from 'celebrate';
 import csrfProtection from '../utils/csrf.js';
+import { CardImageException } from '../models/customExceptions.js';
 import logger from '../utils/logger.js';
 
 /**
@@ -76,6 +77,7 @@ cardApiRouter.post('/',
       });
     } catch (error) {
       logger.error(`[${requestId}] POST /api/cards: Error occurred`, error);
+      if (error instanceof CardImageException) return res.status(422).json({ error: 'Card image could not be loaded' });
       res.status(500).json({ error: 'Server failed to create card' });
     }
   },
@@ -107,6 +109,7 @@ cardApiRouter.put('/:id',
       res.json({ success: true, message: 'Card updated successfully', card });
     } catch (error) {
       logger.error(`[${requestId}] PUT /api/cards/${cardId}: Error occurred`, error);
+      if (error instanceof CardImageException) return res.status(422).json({ error: 'Card image could not be loaded' });
       res.status(500).json({ error: 'Server failed to update card' });
     }
   },

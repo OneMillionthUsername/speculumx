@@ -175,22 +175,17 @@ app.use(helmet({
       defaultSrc: ['\'self\''],
       scriptSrc: [
         '\'self\'',
-        'https://cdn.jsdelivr.net',
-        'https://cdnjs.cloudflare.com',
         // Nonce wird dynamisch hinzugefügt für Inline-Scripts
       ],
       styleSrc: [
         '\'self\'',
         'https://fonts.googleapis.com',
-        'https://cdn.jsdelivr.net',
-        'https://cdnjs.cloudflare.com',
         // Nonce wird dynamisch hinzugefügt für Inline-Styles (nonceMiddleware)
       ],
       styleSrcAttr: ['\'unsafe-inline\''],
       fontSrc: [
         '\'self\'',
         'https://fonts.gstatic.com',
-        'https://cdnjs.cloudflare.com',
       ],
       imgSrc: [
         '\'self\'', 
@@ -199,7 +194,6 @@ app.use(helmet({
         'https:',
         'https://images.unsplash.com',
         'https://avatars.githubusercontent.com',
-        'https://cdn.jsdelivr.net',
       ],
       connectSrc: [
         '\'self\'',
@@ -328,6 +322,8 @@ app.use(express.static(publicDirectoryPath, {
     } else if (path.includes('/assets/js/tinymce/')) {
       // Cache editor assets longer; cache-busting is handled via versioned query param (?v=...)
       res.setHeader('Cache-Control', 'public, max-age=2592000, immutable'); // 30 days
+    } else if (path.includes('/vendor/prismjs/')) {
+      res.setHeader('Cache-Control', 'public, max-age=86400'); // 1 Tag, die Sprachdateien tragen keine Version
     } else if (path.includes('.ico') || path.includes('.png') || path.includes('.webp') || path.includes('.jpg') || path.includes('.jpeg')) {
       res.setHeader('Cache-Control', 'public, max-age=86400'); // 1 Tag für Bilder
     }
