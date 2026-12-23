@@ -1,4 +1,4 @@
-// The two hidden visitors of the "boxes" theme: a tabby cat and a T-rex, drawn in code instead of image files.
+// The hidden visitors of the "boxes" theme: a tabby cat, a T-rex and a ghost, drawn in code instead of image files.
 //
 // Every frame is a small scene (SCENE_WIDTH x SCENE_HEIGHT pixels, `d` holds a colour or null per pixel) that a
 // pure function of the time paints from rectangles; line() then adds the black outline. The animals look to the
@@ -124,3 +124,27 @@ const rex={speed:24,walk:t=>dino(t,{walk:1}),actions:[
  * An action ends `shift` pixels further to the right than it began.
  */
 export const PETS={katze:cat,dino:rex};
+
+/* ---------- Ghost ---------- */
+const GLYPHS={B:['##.','#.#','##.','#.#','##.'],U:['#.#','#.#','#.#','#.#','###'],H:['#.#','#.#','###','#.#','#.#'],'!':['#','#','#','.','#']};
+// Letters in a small box. m: the scene is shown mirrored, so the letters are written the other way round
+function write(b,x,y,text,m){const cols=[];for(const c of text){for(let i=0;i<GLYPHS[c][0].length;i++)cols.push(GLYPHS[c].map(r=>r[i]==='#'));cols.push([])}
+ cols.pop();b.r(x-3,y-3,cols.length*2+6,16,K);b.r(x-2,y-2,cols.length*2+4,14,'#ffffff');cols.forEach((col,i)=>col.forEach((on,j)=>on&&b.r(x+(m?cols.length-1-i:i)*2,y+j*2,2,2,K)))}
+
+/**
+ * A ghost under a bed sheet, on its way to the right.
+ * @param {number} t seconds
+ * @param {{ act?: string|null, mirrored?: boolean }} [state] act: 'buh' (arms up, shouts) or 'katze' (whose paws are these?)
+ */
+export function ghostFrame(t,{act=null,mirrored=false}={}){const b=new Buf(),buh=act==='buh',c=FEET-6;
+ if(act==='katze'){const s=step(t,5);b.s(c-19,13+s,['aa....','.aa...','..a...','..aa..','..aaaa','...aaa'],C);for(const[x,f]of[[-7,0],[-2,1],[3,0],[7,1]]){const l=(s+f)%2;b.r(c+x,24,2,5+l,C.a);b.r(c+x,28+l,2,1,C.w)}b.line()}
+ const g=new Buf(),sway=buh?0:2.5+Math.sin(t*5);
+ for(let y=0;y<20;y++){const h=y<1?4:y<2?6:y<4?8:y<14?9:10,d=Math.round((y/19)**2*sway);g.r(c-h-d,4+y,h*2,1,'#ffffff')}
+ const d=Math.round(sway);for(let i=0;i<20;i++){const n=[1,2,3,3,2,1,0][(i+step(t,7,7))%7];if(n)g.r(c-10-d+i,24,1,n,'#ffffff')}
+ for(const[x,y]of buh?[[-6,17],[5,17]]:[[-6,16],[-1,18],[5,20]])g.r(c+x-d,y,1,24-y,'#cccccc');
+ if(buh){const w=step(t,9);g.r(c-13,9-w,4,5,'#ffffff');g.r(c-10,12,3,5,'#ffffff');g.r(c+9,9-w,4,5,'#ffffff');g.r(c+7,12,3,5,'#ffffff')}
+ else{const w=step(t,3);g.r(c+6,17+w,7,3,'#ffffff')}
+ g.line();
+ const e=buh?-1:1;g.r(c-4+e,9,3,4+(buh?1:0),K);g.r(c+3+e,9,3,4+(buh?1:0),K);if(buh)g.r(c-1,16,3,4,K);
+ b.over(g);if(buh)write(b,c+18,7,'BUH!',mirrored);return b}
+export const GHOST_ACTS=['buh','katze','looping'];

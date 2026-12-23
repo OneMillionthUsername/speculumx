@@ -422,9 +422,10 @@ export async function checkAndPrefillEditPostForm(editorInstance) {
 export function initializeDarkMode() {
   createFloatingMenu();
 }
-// The owl of Minerva, on a 12 x 12 grid: asleep in the light scheme, awake in the dark one
-const OWL_ASLEEP = 'M1 0h1v1h-1zM10 0h1v1h-1zM1 1h2v1h-2zM4 1h4v1h-4zM9 1h2v1h-2zM1 2h10v1h-10zM1 3h10v1h-10zM1 4h1v1h-1zM5 4h2v1h-2zM10 4h1v1h-1zM1 5h10v1h-10zM1 6h4v1h-4zM7 6h4v1h-4zM1 7h10v1h-10zM1 8h2v1h-2zM4 8h1v1h-1zM7 8h1v1h-1zM9 8h2v1h-2zM1 9h3v1h-3zM5 9h2v1h-2zM8 9h3v1h-3zM2 10h8v1h-8zM3 11h2v1h-2zM7 11h2v1h-2z';
-const OWL_AWAKE = 'M1 0h1v1h-1zM10 0h1v1h-1zM1 1h2v1h-2zM4 1h4v1h-4zM9 1h2v1h-2zM1 2h10v1h-10zM1 3h1v1h-1zM5 3h2v1h-2zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM8 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM5 5h2v1h-2zM10 5h1v1h-1zM1 6h4v1h-4zM7 6h4v1h-4zM1 7h10v1h-10zM1 8h2v1h-2zM4 8h1v1h-1zM7 8h1v1h-1zM9 8h2v1h-2zM1 9h3v1h-3zM5 9h2v1h-2zM8 9h3v1h-3zM2 10h8v1h-8zM3 11h2v1h-2zM7 11h2v1h-2z';
+// A ghost under a bed sheet, on a 12 x 12 grid. The sheet has the colour of the page: white in the light
+// scheme, black in the dark one (css/themes/boxes/base.css).
+const GHOST_SHEET = 'M3 1h6v1h-6zM2 2h8v1h-8zM2 3h2v1h-2zM5 3h2v1h-2zM8 3h2v1h-2zM2 4h2v1h-2zM5 4h2v1h-2zM8 4h2v1h-2zM2 5h8v1h-8zM2 6h8v1h-8zM2 7h8v1h-8zM2 8h8v1h-8zM2 9h2v1h-2zM5 9h2v1h-2zM8 9h2v1h-2zM2 10h1v1h-1zM9 10h1v1h-1z';
+const GHOST_INK = 'M3 0h6v1h-6zM2 1h1v1h-1zM9 1h1v1h-1zM1 2h1v1h-1zM10 2h1v1h-1zM1 3h1v1h-1zM4 3h1v1h-1zM7 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM4 4h1v1h-1zM7 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM4 9h1v1h-1zM7 9h1v1h-1zM10 9h1v1h-1zM1 10h1v1h-1zM3 10h1v1h-1zM5 10h2v1h-2zM8 10h1v1h-1zM10 10h1v1h-1zM2 11h1v1h-1zM9 11h1v1h-1z';
 
 // Create floating menu system
 function createFloatingMenu() {
@@ -510,13 +511,12 @@ function createFloatingMenu() {
 }
 
 function createSchemeButton() {
-  const icon = (className, path) => `<svg class="${className}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="${path}"/></svg>`;
   const button = document.createElement('button');
   button.className = 'menu-option scheme-btn';
   button.dataset.action = 'toggle-scheme';
   button.dataset.tooltip = 'Hell / Dunkel';
   button.setAttribute('aria-label', 'Zwischen hellem und dunklem Design wechseln');
-  button.innerHTML = icon('when-light', OWL_ASLEEP) + icon('when-dark', OWL_AWAKE);
+  button.innerHTML = `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path class="sheet" d="${GHOST_SHEET}"/><path d="${GHOST_INK}"/></svg>`;
   return button;
 }
 
