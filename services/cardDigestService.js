@@ -1,10 +1,11 @@
 import Joi from 'joi';
 import logger from '../utils/logger.js';
 import cardController from '../controllers/cardController.js';
-import { BLOG_TOPICS, CARD_DIGEST, DEFAULT_CARD_IMAGE, FEEDS } from '../config/cardDigest.js';
+import { BLOG_TOPICS, CARD_DIGEST, FEEDS } from '../config/cardDigest.js';
 import { canonicalKey, collectCandidates, capCandidates, toPlainText, truncate } from './newsSourceService.js';
 import { removeCardImageFiles, resolveCardImage } from './cardImageService.js';
 import defaultLlm from './llmService.js';
+import { motifLink } from '../public/assets/js/shared/cardMotifs.js';
 
 /**
  * Weekly card digest: collects news (Hacker News + RSS feeds), lets an LLM pick the few stories
@@ -228,10 +229,10 @@ export async function runCardDigest(options = {}, deps = {}) {
     const card = composeCard(pick, candidate);
     let image;
     try {
-      image = await resolveImage({ pageUrl: candidate.url, imagePrompt: pick.image_prompt }, { dryRun });
+      image = await resolveImage({ pageUrl: candidate.url, imagePrompt: pick.image_prompt, title: card.title }, { dryRun });
     } catch (error) {
       logger.warn(`Card digest: image lookup failed for ${candidate.url}: ${error.message}`);
-      image = { img_link: DEFAULT_CARD_IMAGE, source: 'default', detail: error.message };
+      image = { img_link: motifLink(card), source: 'default', detail: error.message };
     }
     const result = { ...card, img_link: image.img_link, image, topic: pick.topic, sources: candidate.sources };
     if (!dryRun) {

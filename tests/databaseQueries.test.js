@@ -145,7 +145,7 @@ describe('DatabaseService queries', () => {
       const [sql, params] = mockQuery.mock.calls[0];
       expect(sql).toMatch(/auto_generated = IF\(\? = 1, 0, auto_generated\)/);
       // published is passed for both placeholders, the id last
-      expect(params).toEqual(['T', null, 'https://example.org/a', '/a.webp', 1, 1, 7]);
+      expect(params).toEqual(['T', null, 'https://example.org/a', '/a.webp', '/a.webp', 1, 1, 7]);
     });
 
     it('getExpiredAutoCards selects only unpublished auto-generated cards older than the retention time', async () => {

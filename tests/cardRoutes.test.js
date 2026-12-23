@@ -63,3 +63,26 @@ describe('card routes return to the card list', () => {
     expect(res.headers.location).toBe('/cards/manage');
   });
 });
+
+describe('image of a submitted card', () => {
+  const own = '/assets/media/cards/up-1.webp';
+  const saved = async (fields, stored) => {
+    cardController.updateCard.mockReset().mockResolvedValue({ id: 5 });
+    cardController.getCardById.mockReset().mockResolvedValue(stored);
+    await request(app).post('/cards/5/update').type('form').send({ title: 'Google Gemma', link: 'https://example.org/a', ...fields }).expect(303);
+    return cardController.updateCard.mock.calls[0]?.[1].img_link;
+  };
+
+  it('is drawn, unless the admin chose an own one', async () => {
+    expect(await saved({ motif: 'auto', img_link: own })).toMatch(/^\/card-image\/roboter\//);
+    expect(await saved({ motif: 'buch', img_link: '' })).toMatch(/^\/card-image\/buch\//);
+    expect(await saved({ motif: 'own', img_link: own })).toBe(own);
+    expect(await saved({ motif: 'own', img_link: '' })).toMatch(/^\/card-image\/roboter\//);
+    expect(await saved({ img_link: own })).toBe(own);
+  });
+
+  it('can be the replaced external one again', async () => {
+    expect(await saved({ motif: 'original' }, { img_original: 'https://img.example.net/x.png' })).toBe('https://img.example.net/x.png');
+    expect(await saved({ motif: 'original' }, { img_original: null })).toMatch(/^\/card-image\//);
+  });
+});

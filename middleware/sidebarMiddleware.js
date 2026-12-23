@@ -4,7 +4,7 @@ import categoryController from '../controllers/categoryController.js';
 import logger from '../utils/logger.js';
 
 // Requests that never render a public page: APIs, files, and the admin pages, which use the full width
-const NO_SIDEBAR = /^\/(api|auth|assets|vendor|upload|comments|cards|admin|createPost|debug|health)(\/|$)|^\/blogpost\/(admin|update)(\/|$)|\.[a-z0-9]+$/i;
+const NO_SIDEBAR = /^\/(api|auth|assets|vendor|upload|comments|cards|card-image|admin|createPost|debug|health)(\/|$)|^\/blogpost\/(admin|update)(\/|$)|\.[a-z0-9]+$/i;
 
 const parsePage = (value) => Math.max(1, parseInt(value, 10) || 1);
 

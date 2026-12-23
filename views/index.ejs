@@ -118,8 +118,8 @@
                         <% if (card.img_link) { %>
                             <%
                                 let imgSrc, imgSrcset;
-                                if (card.img_link.startsWith('http')) {
-                                    // Extern → keine Varianten
+                                if (!/^\/.*\.\w+$/.test(card.img_link)) {
+                                    // Extern oder gezeichnet (/card-image/…) → keine Varianten
                                     imgSrc = card.img_link;
                                     imgSrcset = null;
                                 } else {
