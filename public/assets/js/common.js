@@ -454,6 +454,17 @@ function createFloatingMenu() {
   clippyImg.width = 28;
   clippyImg.height = 26;
   menuToggle.appendChild(clippyImg);
+
+  // Without the login only "scroll to top" would be left, so the button does that itself
+  if (document.querySelector('.site-footer[data-login]')) {
+    menuToggle.title = 'Nach oben';
+    menuToggle.setAttribute('aria-label', 'Nach oben scrollen');
+    menuToggle.addEventListener('click', scrollToTop);
+    floatingMenu.appendChild(menuToggle);
+    document.body.appendChild(floatingMenu);
+    keepAboveFooter(floatingMenu);
+    return;
+  }
     
   // Create menu options container
   const menuOptions = document.createElement('div');
@@ -477,10 +488,7 @@ function createFloatingMenu() {
   scrollTopBtn.setAttribute('aria-label', 'Nach oben scrollen');
   scrollTopBtn.innerHTML = '⌃';
   scrollTopBtn.addEventListener('click', () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    });
+    scrollToTop();
     closeFloatingMenu();
   });
     
@@ -511,8 +519,16 @@ function createFloatingMenu() {
     
   // Add to page
   document.body.appendChild(floatingMenu);
+  keepAboveFooter(floatingMenu);
+}
 
-  // Push menu above footer when footer becomes visible
+function scrollToTop() {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+}
+
+// Push the menu above the footer when the footer becomes visible
+function keepAboveFooter(floatingMenu) {
   const footer = document.querySelector('.site-footer');
   if (footer) {
     const observer = new IntersectionObserver((entries) => {

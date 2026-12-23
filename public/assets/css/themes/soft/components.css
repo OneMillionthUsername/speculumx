@@ -585,7 +585,8 @@ input[type="checkbox"] { accent-color: var(--accent); }
 }
 .badge-secondary { background: color-mix(in srgb, var(--text) 10%, var(--surface-solid)); color: var(--text-dim); }
 
-a.tag, .tag {
+/* a.tag, never .tag alone: Prism marks HTML tags in code blocks with class="token tag" */
+a.tag {
     display: inline-flex;
     align-items: center;
     margin: 0;

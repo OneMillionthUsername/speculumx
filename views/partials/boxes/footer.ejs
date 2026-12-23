@@ -1,7 +1,9 @@
-<footer class="site-footer">
+<%# data-login: the login is here, so the floating menu (common.js) leaves it out %>
+<footer class="site-footer" data-login>
     <span>© 2026 <a href="https://bitquake.at" target="_blank" rel="noopener">BitQuake</a> Digital</span>
     <nav aria-label="Footer-Navigation">
         <a href="/impressum">Impressum</a>
         <a href="/datenschutz">Datenschutz</a>
+        <% if (!(typeof isAdmin !== 'undefined' && isAdmin)) { %><button type="button" data-action="show-admin-login">Login</button><% } %>
     </nav>
 </footer>

@@ -218,6 +218,19 @@ describe('home page with the full post list', () => {
   });
 });
 
+it('styles only links as tags, because Prism uses the class "tag" inside code blocks', () => {
+  for (const css of ['themes/boxes/base.css', 'themes/boxes/pages.css', 'themes/soft/components.css', 'themes/soft/pages.css', 'main.css']) {
+    const rules = read(`public/assets/css/${css}`).replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(rules).not.toMatch(/(^|[\s,>])\.tag(?=[\s,:{.])/m);
+  }
+});
+
+it('offers the login in the footer to visitors only', () => {
+  const login = (isAdmin) => render('partials/boxes/footer', { isAdmin }).querySelector('.site-footer[data-login] [data-action="show-admin-login"]');
+  expect(login(false).textContent).toBe('Login');
+  expect(login(true)).toBeNull();
+});
+
 it('keeps the toggle of the floating menu at the bottom, below its options (common.js appends it last)', () => {
   expect(read('public/assets/css/themes/boxes/base.css')).toMatch(/\.floating-menu \{[^}]*flex-direction: column;/);
 });
