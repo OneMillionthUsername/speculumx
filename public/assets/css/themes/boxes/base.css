@@ -7,7 +7,6 @@
 
 html {
     background: var(--ground);
-    color-scheme: light;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scroll-padding-top: 10px;
@@ -60,8 +59,10 @@ a:hover { background: var(--hover); color: var(--hover-ink); }
     text-decoration: none;
 }
 .brand:hover { background: none; color: inherit; }
+.brand:focus-visible { outline-color: var(--head-ink); }
 /* The hidden cat and dino (js/themes/boxes/visitors.js) walk along the lower edge of the header */
 .visitor { position: absolute; bottom: 0; left: 0; image-rendering: pixelated; pointer-events: none; }
+.visitor--flying { position: fixed; top: 0; bottom: auto; z-index: 80; }  /* the ghost crosses the whole window */
 
 main { grid-area: main; padding: 16px; border: 1px solid var(--line); background: var(--surface); }
 
@@ -235,11 +236,15 @@ a.tag { background: var(--surface); }
 
 /* ── Floating menu (created by common.js: the options first, then the toggle, so it opens upwards) ── */
 .floating-menu { position: fixed; right: 16px; bottom: 16px; z-index: 90; display: flex; flex-direction: column; gap: 6px; }
-.menu-toggle, .menu-option { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
-.menu-toggle:hover, .menu-option:hover { background: var(--hover); }
+.menu-toggle, .menu-option { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+.menu-toggle:hover, .menu-option:hover { background: var(--hover); color: var(--hover-ink); }
+.menu-option[data-tooltip]:is(:hover, :focus-visible)::after { content: attr(data-tooltip); position: absolute; top: 50%; right: calc(100% + 6px); padding: 4px 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 13px; line-height: 1.4; white-space: nowrap; transform: translateY(-50%); }
 .menu-toggle img { width: 26px; height: 26px; pointer-events: none; }
 .menu-options { display: flex; flex-direction: column; gap: 6px; visibility: hidden; }
 .menu-options.active { visibility: visible; }
+/* Dark/light: a ghost, white by day and black by night */
+.scheme-btn svg { width: 28px; height: 28px; fill: var(--text); }
+.scheme-btn .sheet { fill: var(--surface); }
 
 /* ── Helpers the views rely on ── */
 .sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; white-space: nowrap; }

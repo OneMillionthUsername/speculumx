@@ -235,8 +235,21 @@ it('keeps the toggle of the floating menu at the bottom, below its options (comm
   expect(read('public/assets/css/themes/boxes/base.css')).toMatch(/\.floating-menu \{[^}]*flex-direction: column;/);
 });
 
+describe('dark mode', () => {
+  it('is prepared before the first paint, only in themes that have it', () => {
+    const script = (id) => render('layout', { body: '', assetVersion: '9', theme: resolveTheme(id, '') }).querySelector('head script').textContent;
+    expect(script('boxes')).toContain('dataset.scheme = scheme');
+    expect(script('soft')).not.toContain('scheme');
+    expect(script('radical')).not.toContain('scheme');
+  });
+});
+
 describe('colours', () => {
-  const tokens = Object.fromEntries([...read('public/assets/css/themes/boxes/tokens.css').matchAll(/(--[\w-]+):\s*(#[0-9a-f]{6});/gi)].map(m => [m[1], m[2]]));
+  const css = read('public/assets/css/themes/boxes/tokens.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const [lightBlock, darkBlock] = [/^:root \{([\s\S]*?)\n\}/m, /^:root\[data-scheme="dark"\] \{([\s\S]*?)\n\}/m].map(r => r.exec(css)[1]);
+  const colours = (block) => Object.fromEntries([...block.matchAll(/(--[\w-]+):\s*(#[0-9a-f]{6});/gi)].map(m => [m[1], m[2]]));
+  const light = colours(lightBlock);
+  const schemes = { light, dark: { ...light, ...colours(darkBlock) } };
   const luminance = (hex) => {
     const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -245,16 +258,20 @@ describe('colours', () => {
     const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
     return (hi + 0.05) / (lo + 0.05);
   };
-
-  it.each([
+  const pairs = [
     ['--text', '--surface'], ['--text-dim', '--surface'], ['--text-faint', '--surface-sunken'], ['--accent', '--surface'], ['--accent', '--quote'],
     ['--text', '--quote'], ['--text', '--box-head'], ['--head-ink', '--head'], ['--hover-ink', '--hover'], ['--invert-ink', '--invert'],
-    ['--danger', '--surface'], ['--success', '--surface'], ['--tone-1', '--surface'], ['--tone-2', '--surface'], ['--tone-4', '--surface'],
-  ])('%s on %s is readable', (fg, bg) => {
-    expect(contrast(tokens[fg], tokens[bg])).toBeGreaterThanOrEqual(4.5);
+    ['--danger', '--surface'], ['--success', '--surface'], ['--tone-1', '--surface'], ['--tone-2', '--surface'], ['--tone-3', '--surface'], ['--tone-4', '--surface'],
+    ['--code-comment', '--surface'], ['--code-tag', '--surface'], ['--code-string', '--surface'], ['--code-keyword', '--surface'], ['--code-name', '--surface'],
+  ];
+
+  it.each(Object.entries(schemes))('are readable in the %s scheme, with visible lines', (_name, tokens) => {
+    const failures = pairs.map(([fg, bg]) => [fg, bg, contrast(tokens[fg], tokens[bg])]).filter(([, , ratio]) => ratio < 4.5);
+    expect(failures).toEqual([]);
+    expect(contrast(tokens['--line'], tokens['--surface'])).toBeGreaterThanOrEqual(3);
   });
 
-  it('keeps every colour of the page frame in tokens.css, so a dark mode only needs other values', () => {
-    expect(read('public/assets/css/themes/boxes/base.css')).not.toMatch(/#[0-9a-f]{3,8}\b(?=[;\s,)])/i);
+  it('live in tokens.css only, so both schemes cover the whole page', () => {
+    for (const file of ['base', 'pages']) expect(read(`public/assets/css/themes/boxes/${file}.css`)).not.toMatch(/#[0-9a-f]{3,8}\b(?=[;\s,)])/i);
   });
 });

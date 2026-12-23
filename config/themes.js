@@ -17,6 +17,7 @@
  *   postsOnHome      the home page is the complete, paginated post list; /posts leads there and the archive
  *                    is an index of all posts by year
  *   cardsPerPage     cards shown at a time in the sidebar
+ *   darkMode         the theme's CSS has a [data-scheme="dark"] block; views/layout.ejs sets the attribute
  */
 
 const FONTS_RADICAL = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&display=swap';
@@ -31,7 +32,8 @@ export const THEMES = Object.freeze({
     id: 'boxes',
     label: 'Kästen',
     fontsUrl: null,
-    colorScheme: 'light',
+    colorScheme: 'light dark',
+    darkMode: true,
     stylesheets: Object.freeze([
       '/assets/css/themes/boxes/tokens.css',
       '/assets/css/themes/boxes/base.css',
@@ -39,7 +41,7 @@ export const THEMES = Object.freeze({
       '/assets/css/themes/soft/admin.css',
       '/assets/css/themes/boxes/pages.css',
     ]),
-    scripts: Object.freeze(['/assets/js/themes/soft/navigation.js', '/assets/js/themes/boxes/visitors.js']),
+    scripts: Object.freeze(['/assets/js/themes/soft/navigation.js', '/assets/js/themes/boxes/scheme.js', '/assets/js/themes/boxes/visitors.js']),
     navbar: 'partials/boxes/navbar',
     sidebar: 'partials/boxes/sidebar',
     footer: 'partials/boxes/footer',
@@ -122,8 +124,8 @@ function normalize(value) {
  *
  * @param {string} [themeName]    value of BLOG_THEME
  * @param {string} [backdropName] value of BLOG_BACKDROP
- * @returns {{ id: string, label: string, fontsUrl: string|null, colorScheme: 'light'|'dark'|null, stylesheets: readonly string[],
- *   scripts: readonly string[], navbar: string, sidebar?: string, footer?: string, postsOnHome?: boolean,
+ * @returns {{ id: string, label: string, fontsUrl: string|null, colorScheme: string|null, stylesheets: readonly string[],
+ *   scripts: readonly string[], navbar: string, sidebar?: string, footer?: string, postsOnHome?: boolean, darkMode?: boolean,
  *   cardsPerPage?: number, prismStylesheet: string|null,
  *   tinymceContentCss: boolean, backdrops: readonly {id: string, label: string}[],
  *   backdrop: string|null, photoCredit: { author: string, license: string, url: string }|null,

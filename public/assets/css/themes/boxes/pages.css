@@ -44,12 +44,12 @@
 :is(.post-content, .preview-box) pre { margin: 0 0 1.2em; padding: 12px; overflow-x: auto; border: 1px dashed var(--line); font: 14px/1.5 var(--font-code); tab-size: 4; }
 :is(.post-content, .preview-box) pre code { font: inherit; }
 
-/* Syntax colours (Prism token classes) on white */
-.token.comment, .token.prolog, .token.doctype, .token.cdata { color: #666666; font-style: italic; }
-.token.property, .token.tag, .token.constant, .token.symbol, .token.deleted, .token.boolean, .token.number { color: #993300; }
-.token.selector, .token.attr-name, .token.string, .token.char, .token.builtin, .token.inserted, .token.attr-value { color: #336633; }
-.token.atrule, .token.keyword, .token.important { color: #663366; }
-.token.function, .token.class-name, .token.regex, .token.variable { color: #003399; }
+/* Syntax colours (Prism token classes) */
+.token.comment, .token.prolog, .token.doctype, .token.cdata { color: var(--code-comment); font-style: italic; }
+.token.property, .token.tag, .token.constant, .token.symbol, .token.deleted, .token.boolean, .token.number { color: var(--code-tag); }
+.token.selector, .token.attr-name, .token.string, .token.char, .token.builtin, .token.inserted, .token.attr-value { color: var(--code-string); }
+.token.atrule, .token.keyword, .token.important { color: var(--code-keyword); }
+.token.function, .token.class-name, .token.regex, .token.variable { color: var(--code-name); }
 .token.important, .token.bold { font-weight: bold; }
 .token.italic { font-style: italic; }
 
@@ -115,6 +115,10 @@
 .create-page-container { max-width: none; }
 .create-form-section { padding: 0; border: 0; }
 .create-form .form-group { max-width: none; }
+
+/* Dark: the parts of the editor's light skin that admin.css does not colour */
+:root[data-scheme="dark"] .tox :is(.tox-toolbar-overlord, .tox-editor-container) { background: var(--surface-solid); }
+:root[data-scheme="dark"] .tox .tox-tbtn--bespoke { background: var(--surface-sunken) !important; }
 
 @media (max-width: 1000px) {
     #post-article { grid-template-columns: minmax(0, 1fr); }
