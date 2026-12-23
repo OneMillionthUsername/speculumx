@@ -8,8 +8,8 @@ import { validateMediaUpload } from '../middleware/validationMiddleware.js';
 import csrfProtection from '../utils/csrf.js';
 import sharp from 'sharp';
 import path from 'path';
-import fs from 'fs/promises';
 import { sanitizeFilename } from '../utils/utils.js';
+import { storeNumberedImage } from '../utils/mediaStorage.js';
 import { getDatabasePool } from '../databases/mariaDB.js';
 
 
@@ -48,7 +48,6 @@ uploadRouter.post('/image',
       // Persist under public/assets/media so it is served by express.static
       const publicRoot = path.join(process.cwd(), 'public');
       const mediaDir = path.join(publicRoot, 'assets', 'media', yyyy, mm);
-      await fs.mkdir(mediaDir, { recursive: true });
 
       // Media-Objekt für Datenbank erstellen (postId optional)
       const parsedPostId = req.body && req.body.postId ? Number(req.body.postId) : null;
@@ -74,17 +73,6 @@ uploadRouter.post('/image',
         prefix = (safeOriginal.replace(path.extname(safeOriginal), '') || 'image');
       }
 
-      // Sequential counter: count existing files in this month's dir with the same prefix
-      let n = 1;
-      try {
-        const existing = await fs.readdir(mediaDir);
-        const pattern = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-\\d+\\.webp$`);
-        n = existing.filter(f => pattern.test(f)).length + 1;
-      } catch (_e) { /* directory may not exist yet, n stays 1 */ }
-
-      const outFile = `${prefix}-${n}.webp`;
-      const outPath = path.join(mediaDir, outFile);
-
       // Server-side optimization for LCP: rotate via EXIF, resize, encode to WebP
       const maxWidth = 1600;
       const webpQuality = 80;
@@ -94,8 +82,8 @@ uploadRouter.post('/image',
         .resize({ width: maxWidth, withoutEnlargement: true })
         .webp({ quality: webpQuality });
 
-      const metadata = await transformer.metadata();
-      await transformer.toFile(outPath);
+      const { data, info } = await transformer.toBuffer({ resolveWithObject: true });
+      const outFile = await storeNumberedImage(mediaDir, prefix, data);
 
       const publicUrl = `/assets/media/${yyyy}/${mm}/${encodeURIComponent(outFile)}`;
 
@@ -126,8 +114,8 @@ uploadRouter.post('/image',
           originalName,
           upload_path: publicUrl,
           mimeType: 'image/webp',
-          width: metadata && metadata.width ? Number(metadata.width) : null,
-          height: metadata && metadata.height ? Number(metadata.height) : null,
+          width: info.width,
+          height: info.height,
         },
       });
     } catch (error) {
