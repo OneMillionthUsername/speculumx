@@ -3,8 +3,9 @@
    White boxes with 1px borders on a solid ground, web-safe colours,
    Verdana, no radii, no shadows: the CSS layouts of the early 2000s.
 
-   Every colour of the theme is a variable in this file. A dark mode
-   is a second block that redefines the colours below, nothing else.
+   Every colour of the theme is a variable in this file. The dark mode
+   (<html data-scheme="dark">, see js/themes/boxes/scheme.js) is the
+   second block and only gives the same names other values.
 
    The names in the second half are those of the soft theme
    (themes/soft/backdrops.css and tokens.css), because its content.css,
@@ -12,6 +13,8 @@
    ============================================================ */
 
 :root {
+    color-scheme: light;
+
     /* Ground, header and box titles */
     --ground: #669999;
     --head: #ffcc33;
@@ -22,6 +25,13 @@
     --hover-ink: #000000;
     --invert: #000000;            /* current menu item, buttons */
     --invert-ink: #ffffff;
+
+    /* Code */
+    --code-comment: #666666;
+    --code-tag: #993300;
+    --code-string: #336633;
+    --code-keyword: #663366;
+    --code-name: #003399;
 
     /* Shared with the soft theme's stylesheets */
     --surface: #ffffff;
@@ -69,4 +79,46 @@
     --gutter: 0;
     --reading-max: 46rem;         /* about 80 characters */
     --meta: 9.5rem;               /* date column beside a post */
+}
+
+/* ── Dark: the same page at night. The header stays yellow, only dimmer, so the black outlines of the
+   title and of the visitors keep their ground; the 1px lines turn from black to teal. ── */
+:root[data-scheme="dark"] {
+    color-scheme: dark;
+
+    --ground: #0d2626;
+    --head: #cc9933;
+    --box-head: #1f4d4d;
+    --quote: #333319;
+    --hover: #cc9933;
+    --invert: #e6e6e6;
+    --invert-ink: #000000;
+
+    --code-comment: #a3a3a3;
+    --code-tag: #ff9966;
+    --code-string: #99cc99;
+    --code-keyword: #cc99cc;
+    --code-name: #99ccff;
+
+    --surface: #1a1a1a;
+    --surface-2: #1a1a1a;
+    --surface-solid: #1a1a1a;
+    --surface-sunken: #262626;
+    --line: #5c8a8a;
+    --line-strong: #5c8a8a;
+    --text: #e6e6e6;
+    --text-dim: #b3b3b3;
+    --text-faint: #a3a3a3;
+    --accent: #99ccff;
+    --accent-strong: #99ccff;
+    --accent-ink: #000000;
+    --tone-1: #ff9966;
+    --tone-2: #ffcc66;
+    --tone-3: #99cc99;
+    --tone-4: #cc99cc;
+    --danger: #ff9999;
+    --success: #99cc99;
+    --warning: #ffcc66;
+    --info: #99ccff;
+    --overlay: rgba(0, 0, 0, 0.7);
 }

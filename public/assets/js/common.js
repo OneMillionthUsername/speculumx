@@ -422,6 +422,10 @@ export async function checkAndPrefillEditPostForm(editorInstance) {
 export function initializeDarkMode() {
   createFloatingMenu();
 }
+// The owl of Minerva, on a 12 x 12 grid: asleep in the light scheme, awake in the dark one
+const OWL_ASLEEP = 'M1 0h1v1h-1zM10 0h1v1h-1zM1 1h2v1h-2zM4 1h4v1h-4zM9 1h2v1h-2zM1 2h10v1h-10zM1 3h10v1h-10zM1 4h1v1h-1zM5 4h2v1h-2zM10 4h1v1h-1zM1 5h10v1h-10zM1 6h4v1h-4zM7 6h4v1h-4zM1 7h10v1h-10zM1 8h2v1h-2zM4 8h1v1h-1zM7 8h1v1h-1zM9 8h2v1h-2zM1 9h3v1h-3zM5 9h2v1h-2zM8 9h3v1h-3zM2 10h8v1h-8zM3 11h2v1h-2zM7 11h2v1h-2z';
+const OWL_AWAKE = 'M1 0h1v1h-1zM10 0h1v1h-1zM1 1h2v1h-2zM4 1h4v1h-4zM9 1h2v1h-2zM1 2h10v1h-10zM1 3h1v1h-1zM5 3h2v1h-2zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM8 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM5 5h2v1h-2zM10 5h1v1h-1zM1 6h4v1h-4zM7 6h4v1h-4zM1 7h10v1h-10zM1 8h2v1h-2zM4 8h1v1h-1zM7 8h1v1h-1zM9 8h2v1h-2zM1 9h3v1h-3zM5 9h2v1h-2zM8 9h3v1h-3zM2 10h8v1h-8zM3 11h2v1h-2zM7 11h2v1h-2z';
+
 // Create floating menu system
 function createFloatingMenu() {
   // Check if menu already exists
@@ -445,17 +449,6 @@ function createFloatingMenu() {
   clippyImg.width = 28;
   clippyImg.height = 26;
   menuToggle.appendChild(clippyImg);
-
-  // Without the login only "scroll to top" would be left, so the button does that itself
-  if (document.querySelector('.site-footer[data-login]')) {
-    menuToggle.title = 'Nach oben';
-    menuToggle.setAttribute('aria-label', 'Nach oben scrollen');
-    menuToggle.addEventListener('click', scrollToTop);
-    floatingMenu.appendChild(menuToggle);
-    document.body.appendChild(floatingMenu);
-    keepAboveFooter(floatingMenu);
-    return;
-  }
     
   // Create menu options container
   const menuOptions = document.createElement('div');
@@ -485,7 +478,10 @@ function createFloatingMenu() {
     
   // Add options to container
   menuOptions.appendChild(scrollTopBtn);
-  menuOptions.appendChild(adminBtn);
+  // Themes with a dark mode (views/layout.ejs sets data-scheme) get the switch, handled by themes/boxes/scheme.js
+  if (document.documentElement.dataset.scheme) menuOptions.appendChild(createSchemeButton());
+  // The login is in the footer of some themes
+  if (!document.querySelector('.site-footer[data-login]')) menuOptions.appendChild(adminBtn);
     
   // Add elements to menu - options first (above), then toggle button (bottom)
   floatingMenu.appendChild(menuOptions);
@@ -511,6 +507,17 @@ function createFloatingMenu() {
   // Add to page
   document.body.appendChild(floatingMenu);
   keepAboveFooter(floatingMenu);
+}
+
+function createSchemeButton() {
+  const icon = (className, path) => `<svg class="${className}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="${path}"/></svg>`;
+  const button = document.createElement('button');
+  button.className = 'menu-option scheme-btn';
+  button.dataset.action = 'toggle-scheme';
+  button.dataset.tooltip = 'Hell / Dunkel';
+  button.setAttribute('aria-label', 'Zwischen hellem und dunklem Design wechseln');
+  button.innerHTML = icon('when-light', OWL_ASLEEP) + icon('when-dark', OWL_AWAKE);
+  return button;
 }
 
 function scrollToTop() {

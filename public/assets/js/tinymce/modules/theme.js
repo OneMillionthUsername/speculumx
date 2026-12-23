@@ -10,6 +10,7 @@ const SOFT_PALETTE_VARS = [
   '--line', '--line-strong',
   '--tone-1', '--tone-2', '--tone-3', '--tone-4',
   '--shadow-rgb', '--font-text', '--font-ui',
+  '--quote', // boxes only
 ];
 
 /**
@@ -42,6 +43,7 @@ export function applyTinyMCETheme(editor) {
     const value = computed.getPropertyValue(name).trim();
     if (value) doc.documentElement.style.setProperty(name, value);
   }
+  doc.documentElement.style.colorScheme = computed.colorScheme; // scrollbars and the cursor
 }
 
 /**

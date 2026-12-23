@@ -35,6 +35,13 @@
     <script<% if (typeof nonce !== 'undefined') { %> nonce="<%= String(nonce) %>"<% } %>>
     (function() {
         document.documentElement.classList.add('js');
+        <% if (__theme.darkMode) { %>
+        // Before the first paint: the reader's own choice, otherwise the setting of the system
+        var scheme = null;
+        try { scheme = localStorage.getItem('scheme'); } catch (e) { /* storage blocked */ }
+        if (scheme !== 'dark' && scheme !== 'light') scheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.scheme = scheme;
+        <% } %>
         var link = document.getElementById('google-fonts-link');
         if (link) {
         link.onload = function() { this.rel = 'stylesheet'; this.media = 'all'; };
