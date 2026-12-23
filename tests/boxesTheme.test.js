@@ -218,6 +218,10 @@ describe('home page with the full post list', () => {
   });
 });
 
+it('keeps the toggle of the floating menu at the bottom, below its options (common.js appends it last)', () => {
+  expect(read('public/assets/css/themes/boxes/base.css')).toMatch(/\.floating-menu \{[^}]*flex-direction: column;/);
+});
+
 describe('colours', () => {
   const tokens = Object.fromEntries([...read('public/assets/css/themes/boxes/tokens.css').matchAll(/(--[\w-]+):\s*(#[0-9a-f]{6});/gi)].map(m => [m[1], m[2]]));
   const luminance = (hex) => {
