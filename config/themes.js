@@ -39,7 +39,7 @@ export const THEMES = Object.freeze({
       '/assets/css/themes/soft/admin.css',
       '/assets/css/themes/boxes/pages.css',
     ]),
-    scripts: Object.freeze(['/assets/js/themes/soft/navigation.js']),
+    scripts: Object.freeze(['/assets/js/themes/soft/navigation.js', '/assets/js/themes/boxes/visitors.js']),
     navbar: 'partials/boxes/navbar',
     sidebar: 'partials/boxes/sidebar',
     footer: 'partials/boxes/footer',
