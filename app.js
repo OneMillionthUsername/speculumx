@@ -28,6 +28,7 @@ import routes from './routes/routesExport.js';
 import createDbRouter from './routes/dbRouter.js';
 import aiRoutes from './routes/aiRoutes.js';
 import nonceMiddleware from './middleware/nonceMiddleware.js';
+import createSidebarMiddleware from './middleware/sidebarMiddleware.js';
 import compression from 'compression';
 import { authenticateToken, requireAdmin } from './middleware/authMiddleware.js';
 import * as authService from './services/authService.js';
@@ -291,6 +292,8 @@ app.get(/\.(js|css)$/, (req, res, next) => {
 });
 
 // 9. Statische Dateien (brauchen keine DB)
+// Seitenleisten-Daten für Themes mit Seitenleiste (vor allen Seiten, auch den rechtlichen)
+app.use(createSidebarMiddleware(() => appStatus.isDatabaseReady()));
 app.use('/', legalRoutes);
 app.use('/', routes.sitemapRouter);
 app.use(express.static(publicDirectoryPath, {

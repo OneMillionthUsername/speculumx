@@ -724,6 +724,24 @@ export const DatabaseService = {
       if (conn) conn.release();
     }
   },
+  /**
+   * All published posts without their content, newest first: enough for an index by year and for
+   * counting posts per category.
+   * @returns {Promise<Array<{id: number, slug: string, title: string, created_at: Date, category_id: number|null}>>}
+   */
+  async getPublishedPostIndex() {
+    let conn;
+    try {
+      conn = await getDatabasePool().getConnection();
+      const result = await conn.query('SELECT id, slug, title, created_at, category_id FROM posts WHERE published = 1 ORDER BY created_at DESC');
+      return (result || []).map(post => ({ ...convertBigInts(post) }));
+    } catch (error) {
+      logger.error(`Error in getPublishedPostIndex: ${error.message}`);
+      throw new databaseError(`Error in getPublishedPostIndex: ${error.message}`, error);
+    } finally {
+      if (conn) conn.release();
+    }
+  },
   async getArchivedPosts(year) {
     // Optional year argument: when provided, return archived posts only for that year.
     let conn;

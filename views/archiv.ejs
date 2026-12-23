@@ -3,6 +3,9 @@
     metaDescription = 'Archive posts: Philosophy, Tech, Science, News and more.';
 %>
 
+<% if (typeof theme !== 'undefined' && theme && theme.postsOnHome) { %>
+<%- include('partials/boxes/archiveIndex', { posts: typeof posts !== 'undefined' ? posts : [], archiveYears: typeof archiveYears !== 'undefined' ? archiveYears : [] }) %>
+<% } else { %>
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-10">
@@ -66,3 +69,4 @@
     } catch (err) { /* non-critical */ }
 })();
 </script>
+<% } %>

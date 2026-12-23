@@ -71,7 +71,7 @@ describe('layout.ejs', () => {
   });
 
   it('links "BitQuake" in the footer to the shop, in every theme', () => {
-    for (const theme of [resolveTheme('soft', ''), resolveTheme('radical', ''), undefined]) {
+    for (const theme of [resolveTheme('boxes', ''), resolveTheme('soft', ''), resolveTheme('radical', ''), undefined]) {
       const html = render({ theme });
       expect(html).toContain('<a href="https://bitquake.at" target="_blank" rel="noopener">BitQuake</a> Digital');
       expect(html.match(/BitQuake/g)).toHaveLength(1);

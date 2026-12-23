@@ -411,6 +411,17 @@ postRouter.get('/archive', globalLimiter, csrfProtection, async (req, res) => {
       applySsrNoCache(res, { varyCookie: true });
       return res.status(400).render('error', { message: 'Ungültiges Jahr', isAdmin, csrfToken });
     }
+    if (res.locals?.theme?.postsOnHome) {
+      // The home page already lists every post with a teaser; here the archive is the complete index by year
+      const index = await postController.getPostIndex();
+      const yearOf = (post) => new Date(post.created_at).getFullYear();
+      const posts = year === undefined ? index : index.filter(post => yearOf(post) === year);
+      const isAdmin = getSsrAdmin(res);
+      const csrfToken = typeof req.csrfToken === 'function' ? req.csrfToken() : null;
+      applySsrNoCache(res, { varyCookie: true });
+      return res.status(year !== undefined && posts.length === 0 ? 404 : 200)
+        .render('archiv', { posts, archiveYears: [...new Set(index.map(yearOf))], isAdmin, csrfToken, pagination: null });
+    }
     const page = parsePage(req);
 
     const [{ posts, total }, archiveYears] = await Promise.all([

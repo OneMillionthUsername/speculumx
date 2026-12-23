@@ -44,6 +44,38 @@ export function resolvePreviewImage(html) {
   return { src: url, srcset: null };
 }
 
+/**
+ * Home page of themes with `postsOnHome` (config/themes.js): every published post, newest first.
+ * Categories and cards come from the sidebar (middleware/sidebarMiddleware.js).
+ */
+async function showPostListHome(req, res, { isAdmin, csrfToken }) {
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+  // Unlike the paginated queries of postController this one also returns posts without a category
+  const all = await DatabaseService.getPublishedPostsForHome() || [];
+  const total = all.length;
+  const totalPages = Math.ceil(total / PAGE_SIZE);
+  const { cardsPage = 1, cardsTotalPages = 1 } = res.locals.sidebar || {};
+  applySsrNoCache(res, { varyCookie: true });
+  // Page 1 must always render, even without posts or cards
+  if ((page > 1 && page > totalPages) || (cardsPage > 1 && cardsPage > cardsTotalPages)) {
+    return res.status(404).render('notFound', { isAdmin, csrfToken });
+  }
+  return res.render('index', {
+    posts: all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(p => ({
+      id: p.id,
+      slug: p.slug,
+      created_at: p.created_at,
+      title: decodeHtmlEntities(p.title || ''),
+      excerpt: excerptAtWordEnd(p.excerpt_source, 160),
+      lang: detectLanguage(p.excerpt_source),
+    })),
+    total,
+    pagination: { currentPage: page, totalPages, baseUrl: '/', extraParams: '' },
+    isAdmin,
+    csrfToken,
+  });
+}
+
 async function showHomePage(req, res) {
   logger.debug(`[HOME] GET / requested from ${req.ip}, User-Agent: ${req.get('User-Agent')}`);
   logger.debug('[HOME] GET / - Rendering index.ejs');
@@ -51,6 +83,8 @@ async function showHomePage(req, res) {
   const csrfToken = typeof req.csrfToken === 'function' ? req.csrfToken() : null;
 
   try {
+    if (res.locals.theme?.postsOnHome) return await showPostListHome(req, res, { isAdmin, csrfToken });
+
     const posts = await DatabaseService.getPublishedPostsForHome();
     const categories = await categoryController.getAllCategories();
     const featuredPosts = (posts || []).slice(0, 3).map(p => ({
@@ -180,6 +214,8 @@ async function submitContactForm(req, res) {
 }
 
 async function showPostsPage(req, res) {
+  // The theme decides, so the redirect must stay temporary
+  if (res.locals.theme?.postsOnHome) return res.redirect(302, '/');
   try {
     const isAdmin = getSsrAdmin(res);
     const csrfToken = typeof req.csrfToken === 'function' ? req.csrfToken() : null;

@@ -1,8 +1,8 @@
 // Theme Module
 // radical (original): the editor stays dark, tinymce-content.css handles all styling.
-// soft: the editor is light; the iframe takes over the blog's palette so it matches the active backdrop.
+// soft, boxes: the editor is light; the iframe takes over the blog's palette so it matches the page.
 
-// Custom properties of the soft theme that /assets/css/themes/soft/tinymce-content.css reads
+// Custom properties that /assets/css/themes/soft/tinymce-content.css reads (set by both light themes)
 const SOFT_PALETTE_VARS = [
   '--surface-solid', '--surface-sunken',
   '--text', '--text-dim', '--text-faint',
@@ -21,12 +21,20 @@ export function isSoftTheme() {
 }
 
 /**
+ * True when the page uses the "boxes" theme, which shares the soft theme's variables.
+ * @returns {boolean}
+ */
+export function isBoxesTheme() {
+  return typeof document !== 'undefined' && document.documentElement.dataset.theme === 'boxes';
+}
+
+/**
  * Apply the page theme to a TinyMCE editor: copies the active backdrop's palette into the
- * editor iframe (soft theme only; a no-op for the original dark theme).
+ * editor iframe (soft and boxes; a no-op for the original dark theme).
  * @param {Object} editor - TinyMCE editor instance
  */
 export function applyTinyMCETheme(editor) {
-  if (!isSoftTheme() || !editor || typeof editor.getDoc !== 'function') return;
+  if (!(isSoftTheme() || isBoxesTheme()) || !editor || typeof editor.getDoc !== 'function') return;
   const doc = editor.getDoc();
   if (!doc || !doc.documentElement) return;
   const computed = getComputedStyle(document.documentElement);

@@ -24,11 +24,13 @@
     <%# which then animates via "* { transition: all 0.3s ease }" → visible flicker. %>
     <%# Non-blocking load (media="print" → onload → media="all") avoids render-blocking %>
     <%# so local CSS determines first paint instantly, and dark mode applies correctly. %>
+    <% if (__theme.fontsUrl) { %>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" id="google-fonts-link"
         href="<%= __theme.fontsUrl %>"
         media="print">
+    <% } %>
 
     <script<% if (typeof nonce !== 'undefined') { %> nonce="<%= String(nonce) %>"<% } %>>
     (function() {
@@ -39,9 +41,11 @@
         }
     })();
     </script>
+    <% if (__theme.fontsUrl) { %>
     <noscript>
         <link rel="stylesheet" href="<%= __theme.fontsUrl %>">
     </noscript>
+    <% } %>
 
     <%# TinyMCE CSS nur wenn nötig (und vom Theme gewünscht) %>
     <% if (__theme.tinymceContentCss && typeof useTinyMce !== 'undefined' && useTinyMce) { %>
@@ -72,12 +76,18 @@
     <% } %>
 </head>
 <body class="theme-<%= __theme.id %>">
+    <%# Themes with a sidebar lay the page out as one grid. Admin pages come without sidebar data and use the full width. %>
+    <% const __sidebar = (__theme.sidebar && typeof sidebar !== 'undefined' && sidebar) ? sidebar : null; %>
+    <% if (__theme.sidebar) { %><div class="page<%= __sidebar ? '' : ' page--wide' %>"><% } %>
     <%- include(__theme.navbar + '.ejs') %>
 
     <main id="main">
     <%- body %>
     </main>
 
+    <% if (__sidebar) { %><%- include(__theme.sidebar + '.ejs', { sidebar: __sidebar }) %><% } %>
+
+    <% if (__theme.footer) { %><%- include(__theme.footer + '.ejs') %><% } else { %>
     <footer class="site-footer">
         <div class="container text-center py-4">
             <span class="footer-title">Sub specie aeternitatis</span>
@@ -94,6 +104,8 @@
             </nav>
         </div>
     </footer>
+    <% } %>
+    <% if (__theme.sidebar) { %></div><% } %>
 
     <script src="/vendor/dompurify.min.js"></script>
 

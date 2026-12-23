@@ -1,0 +1,18 @@
+/* ============================================================
+   BOXES THEME — TinyMCE content (inside the editor iframe)
+   Loaded after the soft theme's tinymce-content.css and content.css;
+   the colours come from the page (tinymce/modules/theme.js).
+   ============================================================ */
+
+:root { --r-lg: 0; }
+body.mce-content-body { font-size: 15px; line-height: 1.7; }
+.mce-content-body :is(h1, h2, h3, h4, h5, h6) { font-weight: bold; letter-spacing: 0; }
+.mce-content-body h1 { font-size: 1.4em; }
+.mce-content-body h2 { font-size: 1.2em; }
+.mce-content-body :is(h3, h4, h5, h6) { font-size: 1.05em; }
+.mce-content-body img { margin-inline: 0; border: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+.mce-content-body blockquote:not(.pc-pullquote, .pc-epigraph) { padding: 12px 16px; border: 1px solid var(--line); border-radius: 0; background: #ffffcc; color: var(--text); font-style: normal; }
+.mce-content-body :is(code, pre) { border-radius: 0; background: none; color: inherit; font-family: 'Courier New', 'Liberation Mono', monospace; }
+.mce-content-body pre { border: 1px dashed var(--line); }
+.mce-content-body :is(th, td) { border: 1px solid var(--line); }
+.mce-content-body hr:not(.pc-divider) { height: 0; border-top: 1px solid var(--line); background: none; }

@@ -3,6 +3,20 @@
     metaDescription = 'New posts on philosophy, tech, science and more.';
 %>
 
+<% if (typeof theme !== 'undefined' && theme && theme.postsOnHome) { %>
+<%
+    // A category page only knows its slug; name and number of posts come with the sidebar
+    const __slug = (typeof category !== 'undefined' && category) ? category : null;
+    const __category = (__slug && typeof sidebar !== 'undefined' && sidebar) ? sidebar.categories.find(function(c) { return c.slug === __slug; }) : null;
+    const __tag = (typeof activeTag !== 'undefined' && activeTag) ? activeTag : null;
+%>
+<%- include('partials/boxes/postList', {
+    heading: __tag ? 'Tag: ' + __tag : (__category ? __category.name : (__slug || 'Blog')),
+    posts: typeof posts !== 'undefined' ? posts : [],
+    total: __category ? __category.count : null,
+    filtered: Boolean(__tag || __slug),
+}) %>
+<% } else { %>
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-10">
@@ -75,3 +89,4 @@
     });
 })();
 </script>
+<% } %>

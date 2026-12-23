@@ -39,7 +39,7 @@
                                 <% } %>
                             </div>
                         </header>
-                        <div id="content" class="post-content"<% if (__lang !== 'de') { %> lang="<%= __lang %>"<% } %>><% if (post && post.content) { %><%- post.content %><% } %></div>
+                        <div class="post-body"><div id="content" class="post-content"<% if (__lang !== 'de') { %> lang="<%= __lang %>"<% } %>><% if (post && post.content) { %><%- post.content %><% } %></div></div>
                         <footer class="post-footer">
                             <div id="tags" class="post-tags-container">
                                 <% if (post && Array.isArray(post.tags) && post.tags.length > 0) { %>
@@ -142,7 +142,7 @@
             var postArticle = document.getElementById('post-article');
             if (postArticle) {
                 postArticle.classList.remove('hidden');
-                postArticle.style.display = 'block';
+                postArticle.style.display = ''; // the theme decides (block or grid)
             }
         }
     } catch (err) { console.debug('defensive spinner removal failed', err); }
