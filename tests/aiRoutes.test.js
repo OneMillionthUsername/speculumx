@@ -2,7 +2,7 @@
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 import express from 'express';
 
-// No Anthropic key, so Gemini serves every request (with a key: tests/aiRoutesClaude.test.js)
+// Same setup as production today: no Anthropic key, so Gemini serves every request
 jest.unstable_mockModule('../config/config.js', () => ({
   ANTHROPIC_API_KEY: '',
   GEMINI_API_KEY: 'test-gemini-key',

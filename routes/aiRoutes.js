@@ -1,26 +1,59 @@
 import express from 'express';
 import logger from '../utils/logger.js';
 import { GoogleGenAI } from '@google/genai';
-import { GEMINI_API_KEY } from '../config/config.js';
+import { ANTHROPIC_API_KEY, GEMINI_API_KEY } from '../config/config.js';
 import { authenticateToken, requireAdmin } from '../middleware/authMiddleware.js';
 import csrfProtection from '../utils/csrf.js';
 import { DEFAULT_GEMINI_MODEL, FALLBACK_GEMINI_MODELS } from '../config/aiModels.js';
-import { describeError, isRetryableGeminiError } from '../utils/llmErrors.js';
-import { createClaudeClient, generateWithClaude } from '../services/claudeService.js';
+import { describeError, isAvailabilityError, isRetryableGeminiError } from '../utils/llmErrors.js';
 
 /**
  * AI helper routes (protected admin-only endpoints).
  *
- * Primary: Anthropic Claude (services/claudeService.js), when ANTHROPIC_API_KEY is set
- * Fallback: Google Gemini via @google/genai, free tier (model chain in config/aiModels.js)
+ * Primary: Anthropic Claude (claude-sonnet-4-6 → claude-haiku-4-5-20251001)
+ *   — only active when ANTHROPIC_API_KEY is set and @anthropic-ai/sdk is installed
+ * Fallback: Google Gemini via @google/genai, free tier
+ *   (gemini-3.8-flash → 3.7-flash → 3.6-flash → 3.5-flash → 3.5-flash-lite)
  */
 const router = express.Router();
 
-const anthropic = createClaudeClient();
-const genAI = (GEMINI_API_KEY && GEMINI_API_KEY !== 'your_gemini_api_key_here') ? new GoogleGenAI({ apiKey: GEMINI_API_KEY }) : null;
+// Dynamic import: SDK is optional — if not installed or key missing, Claude is simply skipped
+let anthropic = null;
+if (ANTHROPIC_API_KEY) {
+  try {
+    const { default: Anthropic } = await import('@anthropic-ai/sdk');
+    anthropic = new Anthropic({ apiKey: ANTHROPIC_API_KEY });
+    logger.debug('Anthropic Claude SDK loaded, will be used as primary AI provider');
+  } catch {
+    logger.warn('ANTHROPIC_API_KEY is set but @anthropic-ai/sdk is not installed — falling back to Gemini');
+  }
+}
+const genAI = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
 
-// Someone waits in front of the editor, so give up earlier than the card digest does
-const CLAUDE_TIMEOUT_MS = 90_000;
+const CLAUDE_MODELS = ['claude-sonnet-4-6', 'claude-haiku-4-5-20251001'];
+
+async function tryClause(prompt, systemInstruction) {
+  let lastError;
+  for (const model of CLAUDE_MODELS) {
+    try {
+      const params = {
+        model,
+        max_tokens: 2048,
+        messages: [{ role: 'user', content: prompt }],
+      };
+      if (systemInstruction) params.system = systemInstruction;
+      const message = await anthropic.messages.create(params);
+      const text = message.content?.[0]?.text ?? '';
+      return { text, model };
+    } catch (err) {
+      lastError = err;
+      const hasNext = model !== CLAUDE_MODELS[CLAUDE_MODELS.length - 1];
+      if (!isAvailabilityError(err) || !hasNext) throw err;
+      logger.warn('Claude model unavailable, trying next', { failedModel: model, error: describeError(err) });
+    }
+  }
+  throw lastError;
+}
 
 async function tryGemini(prompt, systemInstruction, preferredModel) {
   // The full default chain always follows the requested model, so a client
@@ -57,25 +90,6 @@ async function tryGemini(prompt, systemInstruction, preferredModel) {
   throw lastError;
 }
 
-// The status decides where there is one; messages are only consulted for errors without a status
-function toClientError(err) {
-  const message = String(err.message || '');
-  const has = (text) => !err.status && message.includes(text);
-  if ([401, 403].includes(err.status) || has('API key')) {
-    return { statusCode: 502, errorMessage: 'API authentication failed - check API key configuration' };
-  }
-  if (err.status === 402 || /credit balance/i.test(message)) {
-    return { statusCode: 502, errorMessage: 'API credit exhausted - check the billing of the AI provider' };
-  }
-  if (err.status === 429 || has('quota')) {
-    return { statusCode: 429, errorMessage: 'API quota exceeded - please try again later' };
-  }
-  if (err.status === 404) {
-    return { statusCode: 400, errorMessage: 'Model not found or unavailable' };
-  }
-  return { statusCode: 500, errorMessage: 'Internal server error' };
-}
-
 // POST /api/ai/generate
 router.post('/generate', csrfProtection, authenticateToken, requireAdmin, async (req, res) => {
   try {
@@ -87,19 +101,12 @@ router.post('/generate', csrfProtection, authenticateToken, requireAdmin, async 
 
     let aiResult;
 
-    if (!anthropic && !genAI) {
-      return res.status(503).json({ success: false, error: 'No AI provider configured - set ANTHROPIC_API_KEY' });
-    }
-
+    // Claude first (if key is configured)
     if (anthropic) {
       try {
-        aiResult = await generateWithClaude(anthropic, {
-          prompt,
-          system: typeof systemInstruction === 'string' ? systemInstruction : undefined,
-          timeoutMs: CLAUDE_TIMEOUT_MS,
-        });
+        aiResult = await tryClause(prompt, systemInstruction);
+        logger.debug('AI request served by Claude', { model: aiResult.model });
       } catch (claudeErr) {
-        if (!genAI) throw claudeErr;
         logger.warn('Claude failed, falling back to Gemini', { error: describeError(claudeErr) });
       }
     }
@@ -121,7 +128,19 @@ router.post('/generate', csrfProtection, authenticateToken, requireAdmin, async 
       stack: err.stack,
     });
 
-    const { statusCode, errorMessage } = toClientError(err);
+    let statusCode = 500;
+    let errorMessage = 'Internal server error';
+    if (err.message?.includes('API key') || err.status === 401) {
+      statusCode = 502;
+      errorMessage = 'API authentication failed - check API key configuration';
+    } else if (err.message?.includes('quota') || err.status === 429) {
+      statusCode = 429;
+      errorMessage = 'API quota exceeded - please try again later';
+    } else if (err.message?.includes('model') || err.status === 404) {
+      statusCode = 400;
+      errorMessage = 'Model not found or unavailable';
+    }
+
     return res.status(statusCode).json({ success: false, error: errorMessage });
   }
 });

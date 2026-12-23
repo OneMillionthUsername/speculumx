@@ -27,7 +27,7 @@ global.URL = URL;
 global.URLSearchParams = URLSearchParams;
 
 // Additional polyfills for jsdom
-global.Request ??= class Request {};
-global.Response ??= class Response {};
-global.Headers ??= class Headers {};
+global.Request = class Request {};
+global.Response = class Response {};
+global.Headers = class Headers {};
 // Note: fetch will be mocked in individual test files if needed

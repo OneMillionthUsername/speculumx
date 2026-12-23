@@ -47,7 +47,7 @@ export const CARD_DIGEST = {
   // Upper bound for the candidate list that is sent to the LLM. Was 150 until the Gemini answer time
   // reached the 300 s fetch limit (Nov 2026); fewer candidates mean a shorter prompt and answer time.
   maxCandidates: parseInteger(process.env.CARD_DIGEST_MAX_CANDIDATES, 100, 20, 400),
-  // Limit per LLM attempt in seconds; on a timeout the next model of the chain is tried, so the worst
+  // Limit per LLM model in seconds; on a timeout the next model of the chain is tried, so the worst
   // case is (number of Gemini models) x this value. Capped below 300 s because Node's fetch gives up
   // by itself after 300 s without response headers.
   llmTimeoutSeconds: parseInteger(process.env.CARD_DIGEST_LLM_TIMEOUT_SECONDS, 240, 30, 290),

@@ -25,43 +25,39 @@ describe('llmService', () => {
   let gemini;
   beforeEach(() => {
     Object.values(logger).forEach(fn => fn.mockClear());
-    anthropic = { beta: { messages: { create: jest.fn() } } };
+    anthropic = { messages: { create: jest.fn() } };
     gemini = { models: { generateContent: jest.fn() } };
   });
 
   const service = (extra = {}) => createLlmService({
-    anthropic, gemini, geminiModels: ['gem-1', 'gem-2'], ...extra,
+    anthropic, gemini, claudeModels: ['claude-a', 'claude-b'], geminiModels: ['gem-1', 'gem-2'], ...extra,
   });
 
-  it('uses Claude first and passes the time limit on', async () => {
-    anthropic.beta.messages.create.mockResolvedValue({
-      model: 'claude-x', stop_reason: 'end_turn', content: [{ type: 'text', text: '{"picks":[]}' }],
+  it('uses Claude first, skips thinking blocks and does not set sampling parameters', async () => {
+    anthropic.messages.create.mockResolvedValue({
+      stop_reason: 'end_turn',
+      content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: '{"picks":[]}' }],
     });
-    const result = await service().generateText({ system: 'sys', prompt: 'p', timeoutMs: 60_000 });
-    expect(result).toEqual({ text: '{"picks":[]}', model: 'claude-x' });
-    expect(anthropic.beta.messages.create.mock.calls[0][0]).toMatchObject({ system: 'sys', messages: [{ role: 'user', content: 'p' }] });
-    expect(anthropic.beta.messages.create.mock.calls[0][1]).toEqual({ timeout: 60_000 });
+    const result = await service().generateText({ system: 'sys', prompt: 'p' });
+    expect(result).toEqual({ text: '{"picks":[]}', model: 'claude-a' });
+    const request = anthropic.messages.create.mock.calls[0][0];
+    expect(request).toMatchObject({ model: 'claude-a', system: 'sys', output_config: { effort: 'low' } });
+    expect(request).not.toHaveProperty('thinking');
+    expect(request).not.toHaveProperty('temperature');
     expect(gemini.models.generateContent).not.toHaveBeenCalled();
   });
 
-  it('falls back to Gemini when Claude fails, refuses or is cut off', async () => {
-    gemini.models.generateContent.mockResolvedValue({ text: '{"picks":[]}' });
-    anthropic.beta.messages.create
+  it('tries the next Claude model, then Gemini, when Claude fails or refuses', async () => {
+    anthropic.messages.create
       .mockRejectedValueOnce(apiError(529, 'overloaded'))
-      .mockResolvedValueOnce({ stop_reason: 'refusal', stop_details: { category: 'cyber' }, content: [] })
-      .mockResolvedValueOnce({ stop_reason: 'max_tokens', content: [{ type: 'text', text: '{"pi' }] });
-    for (let i = 0; i < 3; i++) {
-      expect((await service().generateText({ system: 'sys', prompt: 'p' })).model).toBe('gem-1');
-    }
-    expect(warnings()).toMatch(/refusal, cyber[\s\S]*max_tokens/);
+      .mockResolvedValueOnce({ stop_reason: 'refusal', content: [] });
+    gemini.models.generateContent.mockResolvedValue({ text: '{"picks":[]}' });
+    const result = await service().generateText({ system: 'sys', prompt: 'p' });
+    expect(anthropic.messages.create).toHaveBeenCalledTimes(2);
+    expect(result).toEqual({ text: '{"picks":[]}', model: 'gem-1' });
     expect(gemini.models.generateContent.mock.calls[0][0].config).toMatchObject({
       systemInstruction: 'sys', responseMimeType: 'application/json',
     });
-  });
-
-  it('reports the Claude error when there is no Gemini key', async () => {
-    anthropic.beta.messages.create.mockRejectedValue(apiError(401, 'invalid x-api-key'));
-    await expect(service({ gemini: false }).generateText({ system: 's', prompt: 'p' })).rejects.toThrow('invalid x-api-key');
   });
 
   it('uses Gemini alone when no Claude client is configured', async () => {
@@ -146,10 +142,10 @@ describe('llmService', () => {
   });
 
   it('logs the cause of a Claude failure', async () => {
-    anthropic.beta.messages.create.mockImplementation(() => Promise.reject(headersTimeout()));
+    anthropic.messages.create.mockImplementation(() => Promise.reject(headersTimeout()));
     gemini.models.generateContent.mockResolvedValue({ text: 'ok' });
     await service().generateText({ system: 's', prompt: 'p' });
-    expect(warnings()).toMatch(/Claude failed, falling back to Gemini: .*UND_ERR_HEADERS_TIMEOUT/);
+    expect(warnings()).toMatch(/Claude model claude-a failed after [\d.]+ s: .*UND_ERR_HEADERS_TIMEOUT/);
   });
 
   it('reports a blocked Gemini answer instead of returning empty text', async () => {
