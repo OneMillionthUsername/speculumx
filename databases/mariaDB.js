@@ -697,7 +697,11 @@ export const DatabaseService = {
       }
     }
   },
-  async getPublishedPostsForHome() {
+  /**
+   * Published posts with the beginning of their content, newest first; all of them without a limit.
+   * @param {{ limit?: number, offset?: number }} [range]
+   */
+  async getPublishedPostsForHome({ limit, offset = 0 } = {}) {
     let conn;
     try {
       conn = await getDatabasePool().getConnection();
@@ -706,7 +710,8 @@ export const DatabaseService = {
         FROM posts
         WHERE published = 1
         ORDER BY created_at DESC
-      `);
+        ${limit === undefined ? '' : 'LIMIT ? OFFSET ?'}
+      `, limit === undefined ? [] : [limit, offset]);
 
       if (!result || result.length === 0) {
         return [];

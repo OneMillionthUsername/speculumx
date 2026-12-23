@@ -9,9 +9,11 @@
     const __slug = (typeof category !== 'undefined' && category) ? category : null;
     const __category = (__slug && typeof sidebar !== 'undefined' && sidebar) ? sidebar.categories.find(function(c) { return c.slug === __slug; }) : null;
     const __tag = (typeof activeTag !== 'undefined' && activeTag) ? activeTag : null;
+    const __heading = __tag ? 'Tag: ' + __tag : (__category ? __category.name : (__slug || 'Blog'));
+    pageTitle = __heading + ' - Sub specie aeternitatis';
 %>
 <%- include('partials/boxes/postList', {
-    heading: __tag ? 'Tag: ' + __tag : (__category ? __category.name : (__slug || 'Blog')),
+    heading: __heading,
     posts: typeof posts !== 'undefined' ? posts : [],
     total: __category ? __category.count : null,
     filtered: Boolean(__tag || __slug),

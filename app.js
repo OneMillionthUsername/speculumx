@@ -28,6 +28,7 @@ import routes from './routes/routesExport.js';
 import createDbRouter from './routes/dbRouter.js';
 import aiRoutes from './routes/aiRoutes.js';
 import nonceMiddleware from './middleware/nonceMiddleware.js';
+import renderEjs from './utils/viewEngine.js';
 import createSidebarMiddleware from './middleware/sidebarMiddleware.js';
 import compression from 'compression';
 import { authenticateToken, requireAdmin } from './middleware/authMiddleware.js';
@@ -271,6 +272,7 @@ app.use((req, res, next) => {
 
 // 7. Basis-Konfiguration
 app.use(loggerMiddleware);
+app.engine('ejs', renderEjs);
 app.set('view engine', 'ejs');
 app.set('views', join(__dirname, 'views'));
 
@@ -320,6 +322,9 @@ app.use(express.static(publicDirectoryPath, {
     if (path.includes('/node_modules/')) {
       // Third-party libraries can be cached long-term (fingerprinted by version)
       res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    } else if (/\/assets\/js\/tinymce\/(modules\/|tinymce-editor\.js)/.test(path)) {
+      // Our own editor code changes with the blog and imports its modules without a version: always revalidate
+      res.setHeader('Cache-Control', 'public, max-age=0');
     } else if (path.includes('/assets/js/tinymce/')) {
       // Cache editor assets longer; cache-busting is handled via versioned query param (?v=...)
       res.setHeader('Cache-Control', 'public, max-age=2592000, immutable'); // 30 days

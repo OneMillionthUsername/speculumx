@@ -50,9 +50,10 @@ export function resolvePreviewImage(html) {
  */
 async function showPostListHome(req, res, { isAdmin, csrfToken }) {
   const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-  // Unlike the paginated queries of postController this one also returns posts without a category
-  const all = await DatabaseService.getPublishedPostsForHome() || [];
-  const total = all.length;
+  const [posts, total] = await Promise.all([
+    DatabaseService.getPublishedPostsForHome({ limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
+    DatabaseService.getPublishedPostsCount(),
+  ]);
   const totalPages = Math.ceil(total / PAGE_SIZE);
   const { cardsPage = 1, cardsTotalPages = 1 } = res.locals.sidebar || {};
   applySsrNoCache(res, { varyCookie: true });
@@ -61,7 +62,7 @@ async function showPostListHome(req, res, { isAdmin, csrfToken }) {
     return res.status(404).render('notFound', { isAdmin, csrfToken });
   }
   return res.render('index', {
-    posts: all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(p => ({
+    posts: posts.map(p => ({
       id: p.id,
       slug: p.slug,
       created_at: p.created_at,

@@ -8,6 +8,7 @@ import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 const mockDb = {
   getPublishedPostIndex: jest.fn(),
   getPublishedPostsForHome: jest.fn(),
+  getPublishedPostsCount: jest.fn(),
   getAllCategories: jest.fn(),
   getCardsPaginated: jest.fn(),
   getPublishedCardsCount: jest.fn(),
@@ -38,6 +39,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockDb.getPublishedPostIndex.mockResolvedValue([]);
   mockDb.getPublishedPostsForHome.mockResolvedValue([]);
+  mockDb.getPublishedPostsCount.mockResolvedValue(0);
   mockDb.getAllCategories.mockResolvedValue([]);
   mockDb.getCardsPaginated.mockResolvedValue([]);
   mockDb.getPublishedCardsCount.mockResolvedValue(0);
@@ -183,9 +185,11 @@ describe('sidebar middleware', () => {
 
 describe('home page with the full post list', () => {
   it('renders the requested page of all posts, in the order of the database', async () => {
-    mockDb.getPublishedPostsForHome.mockResolvedValue(Array.from({ length: 12 }, (_, i) => ({ id: i, slug: `p-${i}`, title: `A &amp; ${i}`, excerpt_source: '<p>Text</p>', created_at: date })));
+    mockDb.getPublishedPostsForHome.mockResolvedValue([10, 11].map(i => ({ id: i, slug: `p-${i}`, title: `A &amp; ${i}`, excerpt_source: '<p>Text</p>', created_at: date })));
+    mockDb.getPublishedPostsCount.mockResolvedValue(12);
     const res = createRes();
     await staticPageController.showHomePage(createReq({ query: { page: '2' } }), res);
+    expect(mockDb.getPublishedPostsForHome).toHaveBeenCalledWith({ limit: 10, offset: 10 });
     const [view, data] = res.render.mock.calls[0];
     expect(view).toBe('index');
     expect(data).toEqual(expect.objectContaining({ total: 12, pagination: expect.objectContaining({ currentPage: 2, totalPages: 2, baseUrl: '/' }) }));
