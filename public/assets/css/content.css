@@ -196,3 +196,11 @@
         margin: 1.4rem auto !important;
     }
 }
+
+/* Card form: preview beside the choice of the image */
+.card-image-field { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+.card-image-preview { width: 240px; height: 160px; border: 1px solid currentColor; object-fit: cover; }
+.card-image-choice { flex: 1 1 260px; }
+.card-image-own { margin-top: 12px; }
+.card-image-own > label { margin-top: 8px; }
+.card-image-own[hidden] { display: none; }

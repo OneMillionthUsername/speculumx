@@ -17,7 +17,7 @@
                             <%
                                 // Local images have the -344 variant that the home page uses; external ones are shown as they are.
                                 // Either way the frame has a fixed size and the image is cropped to fill it (CSS: .admin-card-thumb).
-                                const __thumb = card.img_link && !card.img_link.startsWith('http')
+                                const __thumb = /^\/.*\.\w+$/.test(card.img_link || '')
                                     ? card.img_link.replace(/\.[^./]+$/, '') + '-344.webp'
                                     : card.img_link;
                                 let __host = card.link;

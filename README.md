@@ -67,7 +67,7 @@ Ungültige Werte fallen auf den Standard zurück und werden beim Start im Log ge
 
 - Übersicht: `/cards/manage` zeigt jedes Bild im gleichen festen Rahmen (172 × 155 px, zugeschnitten), unabhängig vom Seitenverhältnis der Quelle.
 - Aufräumen: Automatisch erzeugte Cards, die nach 30 Tagen (`CARD_DIGEST_DRAFT_TTL_DAYS`) noch unveröffentlicht sind, werden samt Bilddateien gelöscht. Veröffentlichte und von Hand angelegte Cards bleiben immer erhalten.
-- Bild: ein Bild mit maschinenlesbar belegter freier Lizenz (CC0/Public Domain, lokal gespeichert), sonst eine KI-Illustration, sonst das Standardbild `public/assets/img/card-default.webp`.
+- Bild: ein Bild mit maschinenlesbar belegter freier Lizenz (CC0/Public Domain, lokal gespeichert), sonst eine KI-Illustration, sonst ein gezeichnetes Pixelbild passend zum Titel (`public/assets/js/shared/cardMotifs.js`).
 - Aufruf: `node scripts/weekly-cards.mjs [--dry-run | --check-sources | --test-image] [--limit n] [--days n]`; in Entwicklung auch als `npm run cards:weekly:dry`, `cards:check-sources`, `cards:test-image`.
 - Einrichtung auf dem Server (Zeitplan, Variablen, Prüfung): `docs/weekly-cards-server-setup.md`.
 

@@ -7,12 +7,14 @@ import { CARD_DIGEST, CARD_MEDIA_DIR, CARD_MEDIA_URL, DEFAULT_CARD_IMAGE } from 
 import { safeFetch } from '../utils/safeFetch.js';
 import { findLicensedImage } from './imageLicenseService.js';
 import { generateIllustration } from './imageGenerationService.js';
+import { motifLink } from '../public/assets/js/shared/cardMotifs.js';
 
 /**
  * Picks the image of a card. Sources, in this order:
  *   1. an image whose free licence was verified (imageLicenseService) - re-hosted locally
  *   2. an AI-generated illustration (imageGenerationService)
- *   3. the static default image (DEFAULT_CARD_IMAGE)
+ *   3. a drawn pixel image that fits the title (public/assets/js/shared/cardMotifs.js), or without a
+ *      title the static default image (DEFAULT_CARD_IMAGE)
  * Every failure falls through to the next source, so a card always gets an image.
  *
  * Images are stored locally, never hot-linked: the visitor's IP address is then not sent to a
@@ -27,8 +29,8 @@ const MAX_DOWNLOAD_BYTES = 10 * 1024 * 1024;
  * Converts an image to the three WebP files a card needs and stores them in the media folder.
  * @param {Buffer} buffer - JPEG, PNG or WebP data.
  * @param {Object} options
- * @param {string} options.prefix - 'lic' (licensed) or 'ai'; part of the file name.
- * @param {string} options.key - Input of the file name hash.
+ * @param {string} options.prefix - 'lic' (licensed), 'ai' or 'up' (uploaded); part of the file name.
+ * @param {string|Buffer} options.key - Input of the file name hash.
  * @param {number} options.minWidth
  * @param {number} options.minHeight
  * @param {string} [options.mediaDir]
@@ -87,12 +89,13 @@ export async function removeCardImageFiles(imgLink, { mediaDir = CARD_MEDIA_DIR,
 /**
  * @param {Object} card
  * @param {string} card.pageUrl - The article the card links to (looked at for a licensed image).
+ * @param {string} [card.title] - Decides which image is drawn when the other sources fail.
  * @param {string} [card.imagePrompt] - Motif for the AI illustration; without it step 2 is skipped.
  * @param {Object} [deps] - Overridable for tests.
  * @param {boolean} [deps.dryRun] - Look, but neither download, generate nor write anything.
  * @returns {Promise<{img_link: string, source: 'licensed'|'ai'|'default', detail: string}>}
  */
-export async function resolveCardImage({ pageUrl, imagePrompt }, deps = {}) {
+export async function resolveCardImage({ pageUrl, imagePrompt, title }, deps = {}) {
   const {
     options = CARD_DIGEST,
     dryRun = false,
@@ -139,5 +142,5 @@ export async function resolveCardImage({ pageUrl, imagePrompt }, deps = {}) {
     }
   }
 
-  return { img_link: DEFAULT_CARD_IMAGE, source: 'default', detail: notes.join('; ') || 'image sources disabled' };
+  return { img_link: title ? motifLink({ title, link: pageUrl }) : DEFAULT_CARD_IMAGE, source: 'default', detail: notes.join('; ') || 'image sources disabled' };
 }

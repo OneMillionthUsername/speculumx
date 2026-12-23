@@ -45,6 +45,10 @@ document.addEventListener('DOMContentLoaded', async function() {
       });
     }
 
+    if (document.getElementById('card-form')) {
+      (await import('./card-form.js')).initializeCardForm();
+    }
+
     // 4. Seiten-spezifische Initialisierung
     await initializeCurrentPage();
 

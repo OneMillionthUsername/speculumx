@@ -36,6 +36,7 @@ import { authenticateToken, requireAdmin } from './middleware/authMiddleware.js'
 import * as authService from './services/authService.js';
 import { isCelebrateError } from 'celebrate';
 import legalRoutes from './routes/legalRoutes.js';
+import cardImageRouter from './routes/cardImageRoutes.js';
 
 // App-Status Management
 class AppStatus extends EventEmitter {
@@ -257,6 +258,9 @@ app.use(express.urlencoded({
 
 // 5. Input-Sanitization (NACH json parsing!)
 app.use(middleware.createEscapeInputMiddleware(['content', 'description']));
+
+// Gezeichnete Card-Bilder: brauchen weder Datenbank noch Login und zählen wie statische Dateien nicht zum Limit
+app.use('/card-image', cardImageRouter);
 
 // 6. Rate Limiting (statische Dateien ausgenommen)
 // Nur path-basierte Prüfung – req.url.includes('.js') etc. wäre zu breit
