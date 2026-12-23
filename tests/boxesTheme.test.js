@@ -87,7 +87,7 @@ describe('sidebar', () => {
     const doc = render('partials/boxes/sidebar', { sidebar: { ...sidebar, categories: [], cards: [external], cardsTotalPages: 1 } });
     expect(doc.querySelector('img').getAttribute('src')).toBe('https://img.example.net/y.jpg');
     expect(doc.querySelector('img').hasAttribute('srcset')).toBe(false);
-    expect([...doc.querySelectorAll('h2')].map(h => h.textContent)).toEqual(['Fundstücke', 'Über']);
+    expect([...doc.querySelectorAll('h2')].map(h => h.textContent)).toEqual(['Fundstücke', 'Über diesen Blog']);
     expect(doc.querySelector('.find-pages')).toBeNull();
   });
 });
@@ -216,6 +216,10 @@ describe('home page with the full post list', () => {
     await staticPageController.showPostsPage(createReq({ path: '/posts' }), res);
     expect(res.redirect).toHaveBeenCalledWith(302, '/');
   });
+});
+
+it('keeps the toggle of the floating menu at the bottom, below its options (common.js appends it last)', () => {
+  expect(read('public/assets/css/themes/boxes/base.css')).toMatch(/\.floating-menu \{[^}]*flex-direction: column;/);
 });
 
 describe('colours', () => {

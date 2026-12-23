@@ -46,8 +46,10 @@ a:hover { background: var(--hover); color: var(--hover-ink); }
 }
 .page--wide { grid-template: "head head" auto "nav main" 1fr "foot foot" auto / 180px minmax(0, 1fr); }
 
-.site-header { grid-area: head; padding: 16px; border: 1px solid var(--line); background: var(--head); color: var(--head-ink); }
+.site-header { position: relative; grid-area: head; padding: 16px; border: 1px solid var(--line); background: var(--head); color: var(--head-ink); }
 .brand {
+    position: relative;
+    z-index: 1;                   /* a visitor walks behind the title */
     display: block;
     width: fit-content;
     color: inherit;
@@ -58,6 +60,8 @@ a:hover { background: var(--hover); color: var(--hover-ink); }
     text-decoration: none;
 }
 .brand:hover { background: none; color: inherit; }
+/* The hidden cat and dino (js/themes/boxes/visitors.js) walk along the lower edge of the header */
+.visitor { position: absolute; bottom: 0; left: 0; image-rendering: pixelated; pointer-events: none; }
 
 main { grid-area: main; padding: 16px; border: 1px solid var(--line); background: var(--surface); }
 
@@ -226,8 +230,8 @@ textarea { min-height: 7rem; resize: vertical; }
 .modal-container pre.modal-content { padding: 12px; overflow-x: auto; border: 1px dashed var(--line); font: 14px/1.5 var(--font-code); }
 .modal-container .modal-content { white-space: pre-wrap; }
 
-/* ── Floating menu (created by common.js) ── */
-.floating-menu { position: fixed; right: 16px; bottom: 16px; z-index: 90; display: flex; flex-direction: column-reverse; gap: 6px; }
+/* ── Floating menu (created by common.js: the options first, then the toggle, so it opens upwards) ── */
+.floating-menu { position: fixed; right: 16px; bottom: 16px; z-index: 90; display: flex; flex-direction: column; gap: 6px; }
 .menu-toggle, .menu-option { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
 .menu-toggle:hover, .menu-option:hover { background: var(--hover); }
 .menu-toggle img { width: 26px; height: 26px; pointer-events: none; }
