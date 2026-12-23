@@ -124,6 +124,8 @@ main { grid-area: main; padding: 16px; border: 1px solid var(--line); background
 
 .site-footer { grid-area: foot; display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 10px 16px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.site-footer button { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.site-footer button:hover { background: var(--hover); color: var(--hover-ink); }
 
 /* ── Narrow screens: the menu becomes a bar, then everything stacks ── */
 @media (max-width: 1000px) {
@@ -210,8 +212,9 @@ textarea { min-height: 7rem; resize: vertical; }
 .notification.show { opacity: 1; }
 
 /* ── Tags, badge, pagination ── */
-.tag, .badge { display: inline-block; padding: 3px 8px; border: 1px solid var(--line); font-size: 13px; line-height: 1.4; }
-.tag { background: var(--surface); }
+/* a.tag, never .tag alone: Prism marks HTML tags in code blocks with class="token tag" */
+a.tag, .badge { display: inline-block; padding: 3px 8px; border: 1px solid var(--line); font-size: 13px; line-height: 1.4; }
+a.tag { background: var(--surface); }
 .badge { background: var(--box-head); }
 .post-tags-container, .tags-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .pagination-nav { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
