@@ -2,7 +2,7 @@
 /* global tinymce, ADMIN_MESSAGES, adminLogout, document, window, fetch, MutationObserver, location, localStorage, CustomEvent */
 // Import dependencies as ES6 modules
 import { makeApiRequest as _makeApiRequest } from './api.js';
-import { escapeHtml as _escapeHtml } from './shared/text.js';
+import { absoluteMediaUrls, escapeHtml as _escapeHtml } from './shared/text.js';
 // Logger not available in frontend - use console instead
 
 
@@ -248,15 +248,6 @@ export function getPostIdFromPath() {
 export async function checkAndPrefillEditPostForm(editorInstance) {
   console.log('[checkAndPrefillEditPostForm] Starting...');
 
-  const normalizeEditorContentForEdit = (html) => {
-    if (!html || typeof html !== 'string') return html || '';
-    let normalized = html;
-    normalized = normalized.replace(/(src=["'])\.\.\/(assets\/(?:uploads|media)\/)/gi, '$1/$2');
-    normalized = normalized.replace(/(src=["'])\.\/+(assets\/(?:uploads|media)\/)/gi, '$1/$2');
-    normalized = normalized.replace(/(src=["'])(assets\/(?:uploads|media)\/)/gi, '$1/$2');
-    return normalized;
-  };
-  
   // Prefer server-injected post object (SSR) from JSON script to avoid an extra API call.
   let post = null;
   try {
@@ -310,7 +301,7 @@ export async function checkAndPrefillEditPostForm(editorInstance) {
     console.log('[prefill] Setting title:', post.title);
     titleEl.value = post.title || '';
     
-    const normalizedContent = normalizeEditorContentForEdit(post.content || '');
+    const normalizedContent = absoluteMediaUrls(post.content || '');
     console.log('[prefill] Setting content, length:', normalizedContent?.length || 0);
     editor.setContent(normalizedContent);
     

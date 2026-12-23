@@ -84,10 +84,23 @@ export const withExcerpts = (posts) => Array.isArray(posts)
   ? posts.map(p => ({ ...p, excerpt: createExcerpt(p.content), lang: detectLanguage(p.content) }))
   : posts;
 
+/**
+ * Makes the addresses of our own images and files independent of the page they are shown on. Older posts hold
+ * "../assets/media/…" or "../../assets/media/…", which only works at some depths of the URL: a post is reachable
+ * as /blogpost/<slug>, /blogpost/id/<id> and with a trailing slash. Looks at tags only, not at code samples.
+ * @param {string} html
+ * @returns {string}
+ */
+export function absoluteMediaUrls(html = '') {
+  return String(html).replace(/<(?:img|a|source|video|audio)\b[^>]*>/gi, tag => tag.replace(
+    /(\s(?:src|href)=["'])(?:\.{1,2}\/+)*(assets\/(?:uploads|media)\/)/gi, '$1/$2',
+  ));
+}
+
 // Clean pasted HTML content: strip inline styles, unwrap presentational wrappers,
 // remove AI-generated container divs (Gemini, ChatGPT), while keeping semantic HTML.
 export function cleanPostContent(html = '') {
-  let s = String(html);
+  let s = absoluteMediaUrls(html);
 
   // 1. Unwrap Gemini/AI wrapper divs (class="markdown markdown-main-panel ...")
   s = s.replace(/<div\b[^>]*class="[^"]*markdown[^"]*"[^>]*>([\s\S]*?)<\/div>\s*$/i, '$1');

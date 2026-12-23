@@ -28,7 +28,7 @@ import { authenticateToken, requireAdmin } from '../middleware/authMiddleware.js
 import { validateId, validateSlug } from '../middleware/validationMiddleware.js';
 import logger from '../utils/logger.js';
 import { parseArchiveYear } from '../utils/requestUtils.js';
-import { withExcerpts, detectLanguage } from '../public/assets/js/shared/text.js';
+import { absoluteMediaUrls, withExcerpts, detectLanguage } from '../public/assets/js/shared/text.js';
 
 const postRouter = express.Router();
 
@@ -89,7 +89,8 @@ async function buildReadPostViewData(req, res, post) {
   const metaDescription = post ? stripHtml(post.description || post.content).slice(0, 160) || undefined : undefined;
   // Hyphenation follows the language of the text (lang attribute), English posts get English rules
   const contentLang = post ? detectLanguage(post.content) : 'de';
-  return { isAdmin, comments, csrfToken, commentCount: comments.length, commentStatus, commentMessage, usePrism: true, pageTitle, metaDescription, contentLang };
+  const shown = post ? { ...post, content: absoluteMediaUrls(post.content) } : post;
+  return { post: shown, isAdmin, comments, csrfToken, commentCount: comments.length, commentStatus, commentMessage, usePrism: true, pageTitle, metaDescription, contentLang };
 }
 
 // commentsRouter.all();
