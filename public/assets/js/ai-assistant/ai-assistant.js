@@ -1,5 +1,5 @@
-// AI-Unterstützung für den Blog mit Google Gemini
-// Kostenlose AI-Integration für Schreibhilfe und Content-Verbesserung
+// AI-Unterstützung für den Blog: Schreibhilfe und Content-Verbesserung
+// Welches Modell antwortet (Claude, ersatzweise Gemini), entscheidet der Server
 
 // (Vereinfacht) Keine mehrfachen Lade-Guards mehr – Modul wird idempotent gehalten.
 
@@ -66,20 +66,14 @@ import { makeApiRequest } from '../api.js';
 import { showAlertModal, showNotification, escapeHtml } from '../common.js';
 import { registerAction } from '../actions/actionRegistry.js';
 
-// Gemini API Konfiguration (Key bleibt serverseitig, alle Calls laufen über /api/ai/generate)
-const GEMINI_CONFIG = {
-  model: 'gemini-3.8-flash', // Standardmodell, serverseitig mit Fallbacks abgesichert
-  maxTokens: 2048,
-  temperature: 0.7,
-};
-
 // API-Schlüssel Setup-Dialog
 function showApiKeySetup() {
   const message =
-        'Google Gemini API-Schlüssel einrichten:\n\n' +
-        '1. Gehe zu: https://aistudio.google.com/app/apikey\n' +
-        '2. Erstelle einen kostenlosen API-Schlüssel\n' +
-        '3. Kopiere den Schlüssel in die .env Datei auf dem Server';
+        'Claude API-Schlüssel einrichten:\n\n' +
+        '1. Gehe zu: https://platform.claude.com/keys/api-keys\n' +
+        '2. Erstelle einen API-Schlüssel (kostenpflichtig, Guthaben unter Billing)\n' +
+        '3. Trage ihn auf dem Server als ANTHROPIC_API_KEY in die .env-Datei ein\n' +
+        '4. Starte die App neu';
   const modalHtml = `
         <div class="modal-overlay" id="api-key-modal">
             <div class="modal-container">
@@ -100,26 +94,15 @@ function showApiKeySetup() {
 }
 
 // Server-proxied AI call - key never touches browser
-async function callGeminiAPI(prompt, systemInstruction = '') {
+async function callAi(prompt, systemInstruction = '') {
   try {
-    const body = {
-      prompt,
-      systemInstruction,
-      model: GEMINI_CONFIG.model,
-      generationConfig: {
-        temperature: GEMINI_CONFIG.temperature,
-        maxOutputTokens: GEMINI_CONFIG.maxTokens,
-        topP: 0.8,
-        topK: 10,
-      },
-    };
     const result = await makeApiRequest('/api/ai/generate', {
       method: 'POST',
-      body: JSON.stringify(body),
+      body: JSON.stringify({ prompt, systemInstruction }),
       headers: { 'Content-Type': 'application/json' },
     });
 
-    console.log('callGeminiAPI result:', result);
+    console.log('callAi result:', result);
 
     if (!result || result.success !== true) {
       const err = result?.error || 'AI proxy error';
@@ -128,6 +111,10 @@ async function callGeminiAPI(prompt, systemInstruction = '') {
       let userMessage = `AI-Fehler: ${err}`;
       if (err.includes('quota') || err.includes('429')) {
         userMessage = 'API-Limit erreicht. Bitte später erneut versuchen.';
+      } else if (err.includes('credit')) {
+        userMessage = 'Das Guthaben beim KI-Anbieter ist aufgebraucht.';
+      } else if (err.includes('No AI provider')) {
+        userMessage = 'Kein API-Schlüssel hinterlegt (siehe „AI Setup“).';
       } else if (err.includes('authentication') || err.includes('API key')) {
         userMessage = 'API-Authentifizierung fehlgeschlagen. Bitte Administrator kontaktieren.';
       } else if (err.includes('Model not found')) {
@@ -148,70 +135,6 @@ async function callGeminiAPI(prompt, systemInstruction = '') {
     showNotification(`AI-Fehler: ${error.message || error}`, 'error');
     throw error;
   }
-}
-
-// Fallback helper used by tests: some tests mock `fetch` rather than `callGeminiAPI`.
-// If `callGeminiAPI` has been replaced by a jest mock in the test environment we
-// still want `generateSummary` / `generateTags` to pick up the mocked `fetch`.
-// The helper below tries `callGeminiAPI` and if it throws or appears to be a
-// spy/mock (has `mock` property), it falls back to using `fetch` directly.
-async function callGeminiAPIWithFetchFallback(prompt, systemInstruction = '') {
-  // If tests have mocked global.fetch, prefer that path so test mocks are used.
-  if (typeof fetch === 'function' && fetch.mock) {
-    const resp = await fetch('/api/ai/generate', {
-      method: 'POST',
-      body: JSON.stringify({
-        prompt,
-        systemInstruction,
-        model: GEMINI_CONFIG.model,
-        generationConfig: {
-          temperature: GEMINI_CONFIG.temperature,
-          maxOutputTokens: GEMINI_CONFIG.maxTokens,
-          topP: 0.8,
-          topK: 10,
-        },
-      }),
-      headers: { 'Content-Type': 'application/json' },
-    });
-    if (!resp || !resp.ok) throw new Error('Fetch failed');
-    const body = await resp.json();
-    if (body && body.candidates && body.candidates[0] && body.candidates[0].content && body.candidates[0].content.parts) {
-      return body.candidates[0].content.parts[0].text || '';
-    }
-    if (body && body.data && body.data.text) return body.data.text;
-    return '';
-  }
-
-  // prefer the real callGeminiAPI if available and not a jest mock
-  if (typeof callGeminiAPI === 'function' && !callGeminiAPI.mock) {
-    return callGeminiAPI(prompt, systemInstruction);
-  }
-
-  // fallback: try to use global fetch (unmocked)
-  const resp = await fetch('/api/ai/generate', {
-    method: 'POST',
-    body: JSON.stringify({
-      prompt,
-      systemInstruction,
-      model: GEMINI_CONFIG.model,
-      generationConfig: {
-        temperature: GEMINI_CONFIG.temperature,
-        maxOutputTokens: GEMINI_CONFIG.maxTokens,
-        topP: 0.8,
-        topK: 10,
-      },
-    }),
-    headers: { 'Content-Type': 'application/json' },
-  });
-  if (!resp || !resp.ok) throw new Error('Fetch failed');
-  const body = await resp.json();
-  // some test mocks return structure { candidates: [{ content: { parts: [{ text: '...' }] } }] }
-  if (body && body.candidates && body.candidates[0] && body.candidates[0].content && body.candidates[0].content.parts) {
-    return body.candidates[0].content.parts[0].text || '';
-  }
-  // otherwise try the more generic shape used by makeApiRequest
-  if (body && body.data && body.data.text) return body.data.text;
-  return '';
 }
 
 // AI-Schreibhilfe Funktionen
@@ -287,7 +210,7 @@ Das ist ein Text.§§§SEGMENT§§§Noch ein Satz mit Fehler.§§§SEGMENT§§§
 
     const prompt = originalSegments.join('§§§SEGMENT§§§');
     console.log('Sending to AI - segment count:', originalSegments.length);
-    const improvedText = await callGeminiAPI(prompt, systemInstruction);
+    const improvedText = await callAi(prompt, systemInstruction);
     console.log('AI response length:', improvedText?.length, 'chars');
     console.log('AI response preview:', improvedText?.substring(0, 200));
     
@@ -456,7 +379,7 @@ Regeln:
 - Keine Hashtags
 - Keine Erklärungen oder zusätzlicher Text`;
     const textToAnalyze = `Titel: ${title}\n\nInhalt: ${content.substring(0, 1000)}`;
-    const generatedTags = await callGeminiAPIWithFetchFallback(textToAnalyze, systemInstruction);
+    const generatedTags = await callAi(textToAnalyze, systemInstruction);
     
     // Direkt ins Formular einfügen
     const tagsInput = document.getElementById('tags');
@@ -512,7 +435,7 @@ Regeln:
 - Deutsche Sprache
 - Antworte NUR mit der HTML-Zusammenfassung (kein erklärender Text)`;
 
-  const summary = await callGeminiAPIWithFetchFallback(htmlContent, systemInstruction);
+  const summary = await callAi(htmlContent, systemInstruction);
 
     // Zusammenfassung in einem Modal anzeigen und Möglichkeit anbieten, sie in den Editor einzufügen
     // Die AI-Antwort ist ungetrustetes HTML — vor der Anzeige (innerHTML) sanitizen,
@@ -579,9 +502,9 @@ Regeln:
 - Deutsche Sprache
 - Nur der Titel, keine Nummerierung oder Erklärungen`;
         
-    console.log('Calling Gemini API...');
-    const title = await callGeminiAPI(content.substring(0, 500), systemInstruction);
-    console.log('Gemini response:', title);
+    console.log('Calling AI...');
+    const title = await callAi(content.substring(0, 500), systemInstruction);
+    console.log('AI response:', title);
     
     // Direkt ins Formular einfügen
     const titleInput = document.getElementById('title');
@@ -766,5 +689,5 @@ export {
   copyToClipboard,
   fallbackCopy,
   initAiAssistant,
-  callGeminiAPI,
+  callAi,
 };

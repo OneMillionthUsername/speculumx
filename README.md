@@ -210,7 +210,9 @@ Wichtige Variablen (siehe `.env.example`):
 - optional für Syslog-kompatible Auth-Audits: `SYSLOG_APP_NAME`, `SYSLOG_HOSTNAME`
 - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`
 - `JWT_SECRET`
-- `GEMINI_API_KEY`, `TINY_MCE_API_KEY`
+- `ANTHROPIC_API_KEY`: Claude schreibt alle KI-Texte (Assistent im Editor, Auswahl der Cards; Modell in `config/aiModels.js`, kostenpflichtig)
+- `GEMINI_API_KEY`: Illustrationen der Cards, und Ersatz für Texte, wenn Claude nicht eingerichtet ist oder ausfällt
+- `TINY_MCE_API_KEY`
 - Kontaktformular SMTP:
   - `SMTP_HOST` (Docker-Default: `host.docker.internal`)
   - `SMTP_PORT` (z. B. `25` oder `587`)

@@ -30,7 +30,7 @@ docker exec speculumx_app ls scripts/weekly-cards.mjs public/assets/img/card-def
 
 ### 2. Konfiguration in `.env.production`
 
-Es sind keine neuen Variablen zwingend. Vorhanden sein muss ein KI-Schlüssel, den die App schon nutzt: `GEMINI_API_KEY` (oder `ANTHROPIC_API_KEY`, dann wird Claude vorgezogen).
+Es sind keine neuen Variablen zwingend. Für die Auswahl der Meldungen muss ein KI-Schlüssel vorhanden sein: `ANTHROPIC_API_KEY` (Claude, kostenpflichtig, wird vorgezogen) oder `GEMINI_API_KEY` (Ersatz). Illustrationen erzeugt nur Gemini; ohne `GEMINI_API_KEY` erscheint das Standardbild.
 
 Optional (Standardwerte in Klammern):
 
@@ -41,7 +41,7 @@ Optional (Standardwerte in Klammern):
 | `CARD_DIGEST_DAYS` (7) | Alter der Meldungen in Tagen |
 | `CARD_DIGEST_HN_MIN_POINTS` (150) | Mindestpunkte für Hacker-News-Meldungen |
 | `CARD_DIGEST_MAX_CANDIDATES` (100) | Höchstzahl der Meldungen, die an das LLM gehen, 20–400. Weniger heißt kürzerer Prompt und schnellere Antwort, aber weniger Auswahl |
-| `CARD_DIGEST_LLM_TIMEOUT_SECONDS` (240) | Zeitlimit pro LLM-Modell in Sekunden, 30–290. Danach wird das nächste Gemini-Modell probiert. Höchstens 290, weil Node selbst nach 300 s ohne Antwort-Header abbricht (`UND_ERR_HEADERS_TIMEOUT`). Schlechtester Fall: 5 Modelle × Limit |
+| `CARD_DIGEST_LLM_TIMEOUT_SECONDS` (240) | Zeitlimit pro Versuch in Sekunden, 30–290. Danach versucht es Claude noch einmal, bzw. Gemini mit dem nächsten Modell. Höchstens 290, weil Node selbst nach 300 s ohne Antwort-Header abbricht (`UND_ERR_HEADERS_TIMEOUT`). Schlechtester Fall: (2 Versuche mit Claude + 5 Gemini-Modelle) × Limit |
 | `CARD_DIGEST_GEMINI_THINKING_LEVEL` (`LOW`) | Wie lange Gemini vor der Auswahl nachdenkt: `MINIMAL`, `LOW`, `MEDIUM`, `HIGH` oder `DEFAULT` (Standard des Modells, bei `gemini-3.8-flash` `MEDIUM`). `MINIMAL` lehnt `gemini-3.8-flash` ab, dann wird es übersprungen |
 | `CARD_DIGEST_LANGUAGE` (Deutsch) | Sprache von Titel und Untertitel |
 | `CARD_DIGEST_LICENSED_IMAGES` (true) | `false`: nie nach lizenzierten Bildern suchen |
@@ -52,7 +52,7 @@ Die Datei wird beim Containerstart gelesen. Nach einer Änderung: `docker compos
 
 ### 3. Ausgehendes Netz prüfen
 
-Der Container braucht HTTPS nach außen zu `hn.algolia.com`, den Feed-Hosts (Liste in `config/cardDigest.js`), `commons.wikimedia.org`, `upload.wikimedia.org` und `generativelanguage.googleapis.com`. Standard-Docker erlaubt das. Bei einer Egress-Firewall diese Hosts freigeben.
+Der Container braucht HTTPS nach außen zu `hn.algolia.com`, den Feed-Hosts (Liste in `config/cardDigest.js`), `commons.wikimedia.org`, `upload.wikimedia.org`, `api.anthropic.com` und `generativelanguage.googleapis.com`. Standard-Docker erlaubt das. Bei einer Egress-Firewall diese Hosts freigeben.
 
 ### 4. Funktion prüfen (in dieser Reihenfolge)
 
