@@ -4,7 +4,7 @@ import path from 'path';
 import ejs from 'ejs';
 import { JSDOM } from 'jsdom';
 import { describe, it, expect } from '@jest/globals';
-import { detectLanguage, withExcerpts, cleanPostContent } from '../public/assets/js/shared/text.js';
+import { absoluteMediaUrls, detectLanguage, withExcerpts, cleanPostContent } from '../public/assets/js/shared/text.js';
 import { sanitizeHtml } from '../utils/sanitizer.js';
 import { Post, POST_LAYOUTS, normalizePostLayout } from '../models/postModel.js';
 import { getDesignFormats, DIVIDERS } from '../public/assets/js/tinymce/modules/design.js';
@@ -199,5 +199,21 @@ describe('design elements of the editor', () => {
     const config = read('public/assets/js/tinymce/modules/config.js');
     expect(config).toContain('\'/assets/css/themes/soft/content.css\'');
     expect(config).toContain('\'/assets/css/content.css\'');
+  });
+});
+
+describe('addresses of own images', () => {
+  const src = (html) => /src="([^"]*)"/.exec(html)[1];
+
+  it.each(['../../assets/media/a.webp', '../assets/media/a.webp', './assets/media/a.webp', 'assets/media/a.webp', '/assets/media/a.webp'])('makes %s work on every page', (address) => {
+    expect(src(absoluteMediaUrls(`<p><img class="x" src="${address}" alt="A"></p>`))).toBe('/assets/media/a.webp');
+    expect(src(cleanPostContent(`<p><img src="${address}"></p>`))).toBe('/assets/media/a.webp');
+  });
+
+  it('leaves other addresses and code samples alone', () => {
+    for (const html of ['<img src="https://example.org/assets/media/a.webp">', '<img src="data:image/png;base64,AAAA">', '<a href="../archiv">x</a>', '<pre><code>&lt;img src="../assets/media/a.webp"&gt;</code></pre>']) {
+      expect(absoluteMediaUrls(html)).toBe(html);
+    }
+    expect(absoluteMediaUrls(undefined)).toBe('');
   });
 });
