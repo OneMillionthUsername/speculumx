@@ -87,7 +87,7 @@ describe('sidebar', () => {
     const doc = render('partials/boxes/sidebar', { sidebar: { ...sidebar, categories: [], cards: [external], cardsTotalPages: 1 } });
     expect(doc.querySelector('img').getAttribute('src')).toBe('https://img.example.net/y.jpg');
     expect(doc.querySelector('img').hasAttribute('srcset')).toBe(false);
-    expect([...doc.querySelectorAll('h2')].map(h => h.textContent)).toEqual(['Fundstücke', 'Über']);
+    expect([...doc.querySelectorAll('h2')].map(h => h.textContent)).toEqual(['Fundstücke', 'Über diesen Blog']);
     expect(doc.querySelector('.find-pages')).toBeNull();
   });
 });
