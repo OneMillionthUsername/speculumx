@@ -16,6 +16,13 @@ services:
       target: ${DOCKER_TARGET:-release}
     container_name: speculumx_app
     restart: always
+    # Docker kann nur nach Größe begrenzen, nicht nach Alter: höchstens 3 Dateien zu je 5 MB.
+    # Deshalb schreibt die App hier keine IP-Adressen hinein (utils/maskConsoleIps.js), sie stehen nur in ./logs.
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
     environment:
       - NODE_ENV=${NODE_ENV:-development}
       - PORT=3000
