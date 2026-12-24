@@ -1518,7 +1518,10 @@ a:hover { color: var(--text); }
     flex-direction: column;
     align-items: center;
     gap: 4px;
+    pointer-events: none; /* the box also covers the space of the closed options */
 }
+
+.menu-toggle, .menu-option { pointer-events: auto; }
 
 .menu-toggle {
     width: 46px;

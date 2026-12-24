@@ -235,6 +235,23 @@ it('keeps the toggle of the floating menu at the bottom, below its options (comm
   expect(read('public/assets/css/themes/boxes/base.css')).toMatch(/\.floating-menu \{[^}]*flex-direction: column;/);
 });
 
+it('lets clicks through the floating menu where it only holds the closed options', () => {
+  for (const file of ['themes/boxes/base.css', 'themes/soft/components.css', 'main.css']) {
+    const css = read(`public/assets/css/${file}`);
+    expect(css).toMatch(/\.floating-menu \{[^}]*pointer-events: none;/);
+    expect(css).toMatch(/\.menu-toggle, \.menu-option \{[^}]*pointer-events: auto;/);
+  }
+});
+
+it('keeps a place in the footer for the floating menu, which stays at the bottom there', () => {
+  expect(read('views/partials/boxes/footer.ejs')).toContain('data-holds-menu');
+  expect(read('public/assets/js/common.js')).toContain('.site-footer:not([data-holds-menu])');
+});
+
+it('breaks long web addresses in excerpts, so the page is never wider than a phone', () => {
+  expect(read('public/assets/css/themes/boxes/base.css')).toMatch(/\.post-excerpt, \.search-snippet \{[^}]*overflow-wrap: break-word;/);
+});
+
 describe('dark mode', () => {
   it('is prepared before the first paint, only in themes that have it', () => {
     const script = (id) => render('layout', { body: '', assetVersion: '9', theme: resolveTheme(id, '') }).querySelector('head script').textContent;
