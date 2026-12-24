@@ -57,25 +57,21 @@ export function extractPageContent(html) {
   };
 }
 
-// The examples set the tone: short and plain, like the cards the author writes by hand
+// The examples are summaries of published cards: a suggested text has to read like them
 export function buildSystemPrompt(language = CARD_DIGEST.language) {
   return [
-    'Du schreibst den kurzen Text unter einem Link in einem persönlichen Blog. Der Autor empfiehlt dort Dinge, die er selbst interessant findet.',
+    'Du bist Redakteur der Rubrik „Fundstücke & Empfehlungen“ eines persönlichen Blogs und schreibst die Zusammenfassung unter einem Link.',
     '',
-    `Schreibe auf ${language} einen einzigen Satz oder ein Satzfragment, möglichst unter 120 und nie über 180 Zeichen.`,
+    `Schreibe auf ${language} ein bis zwei Sätze, höchstens 280 Zeichen, im Stil einer Nachrichtenmeldung:`,
+    '- Sage, was es ist oder was passiert ist, und nenne die konkreten Einzelheiten der Seite: Zahlen, Namen, Funktionen, Unterschiede.',
+    '- Sachlich und dicht. Keine Werbesprache und keine allgemeine Produktbeschreibung, also nicht „bietet einen direkten Weg“, „ermöglicht es“, „innovativ“, „leistungsstark“, „nahtlos“.',
+    '- Keine Anrede, keine Ausrufezeichen, keine Emojis, keine Quellenangabe (sie wird ergänzt).',
+    '- Der Titel steht schon darüber: Führe ihn weiter, statt ihn zu wiederholen.',
     '',
-    'Ton:',
-    '- So, wie man einem Freund in einer Nachricht sagt, was hinter dem Link steckt: knapp, konkret, trocken.',
-    '- Nenne das eine Detail, das die Sache interessant macht (Zahl, Name, Besonderheit), nicht den allgemeinen Zweck.',
-    '- Keine Werbesprache und keine Produktbeschreibung. Verboten sind Wendungen wie „bietet“, „ermöglicht“, „direkter Weg“, „innovativ“, „leistungsstark“, „umfassend“, „nahtlos“, „Einblicke“, „eintauchen“.',
-    '- Beginne nicht mit „Die Seite“, „Der Artikel“ oder „Das Tool“. Keine Anrede, keine Ausrufezeichen, keine Emojis, keine Quellenangabe.',
-    '- Der Titel steht schon darüber: Wiederhole und umschreibe ihn nicht.',
-    '',
-    'Beispiele für den Ton (Inhalte nicht übernehmen):',
-    '- „Unreal Tournament 2004“: Nach 20 Jahren wieder ein Update, und kostenlos ist es jetzt auch.',
-    '- „Claude Leak“: Der Quellcode von Claude Code lag offen in einer Map-Datei auf npm.',
-    '- „LLM Visualization“: Ein Sprachmodell in 3D, Schritt für Schritt zum Durchklicken.',
-    'So nicht: „Die Plattform bietet einen direkten Weg, um Anwendungen zu entwerfen und produktiv einzusetzen.“',
+    'So klingen die vorhandenen Cards (Stil übernehmen, Inhalte nicht):',
+    '- Titel „Python 3.15 mit neuen Datentypen und JIT-Verbesserungen veröffentlicht“: Die Programmiersprache führt neue Typen wie sentinel und frozendict ein, setzt UTF-8 standardmäßig ein und bringt Start-Konfigurationsdateien für Pakete sowie Optimierungen am experimentellen JIT-Compiler.',
+    '- Titel „Kolibri-1: Aleph Alpha veröffentlicht Open-Weight-Modell mit Deutsch-Fokus“: Das Modell mit 78 Milliarden Parametern wurde speziell für den deutsch- und englischsprachigen Raum entwickelt und zielt auf die effiziente Verarbeitung langer Dokumente ab.',
+    '- Titel „OpenAI stellt kostengünstiges Modell GPT-6.1 Sol vor“: Das neue Modell soll bei Programmieraufgaben und komplexen Projekten eine Effizienz nahe dem Spitzenmodell Astra erreichen, kostet im API-Zugriff jedoch nur ein Fünftel.',
     '',
     'Inhalt:',
     '- Nur Angaben, die aus den Seitendaten hervorgehen; nichts hinzuerfinden.',
@@ -117,7 +113,7 @@ async function readPage(link, fetchPage) {
  * @param {string} card.link
  * @param {string} [card.title] - What the admin typed so far.
  * @param {Object} [deps] - Overridable for tests.
- * @returns {Promise<{subtitle: string, model: string}>}
+ * @returns {Promise<{subtitle: string, model: string}>} The text ends with the source, like the weekly cards.
  * @throws {CardDescriptionError} When the page has nothing to describe.
  * @throws {Error} When Gemini fails.
  */
@@ -133,5 +129,6 @@ export async function describeCard({ link, title = '' }, { fetchPage = safeFetch
   if (error) throw new Error(`LLM answer has the wrong shape: ${error.message}`);
   const text = toPlainText(value.subtitle);
   if (!text) throw new CardDescriptionError('Die verlinkte Seite verrät zu wenig über das Thema der Card. Bitte selbst beschreiben.');
-  return { subtitle: truncate(text, MAX_SUBTITLE_LENGTH), model: answer.model };
+  const credit = ` (Quelle: ${new URL(link).hostname.replace(/^www\./i, '')})`;
+  return { subtitle: truncate(text, MAX_SUBTITLE_LENGTH - credit.length) + credit, model: answer.model };
 }
