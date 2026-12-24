@@ -1,8 +1,9 @@
-import { describe, it, expect, jest, afterEach } from '@jest/globals';
+import { describe, it, expect } from '@jest/globals';
+import { spawnSync } from 'child_process';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import { redactIps } from '../utils/redactIps.js';
-import logger from '../utils/logger.js';
-
-afterEach(() => jest.restoreAllMocks());
 
 describe('redactIps', () => {
   it.each([
@@ -27,24 +28,37 @@ describe('redactIps', () => {
   });
 });
 
-describe('logger', () => {
-  it('masks addresses on the console but keeps them in the log files', () => {
-    const lines = [];
-    for (const method of ['log', 'warn', 'error']) jest.spyOn(console, method).mockImplementation(line => lines.push(line));
-    const file = jest.spyOn(logger, 'writeToFile').mockImplementation(() => {});
+describe('process output', () => {
+  it('masks addresses from the logger, direct console calls and stack traces, but not in the log files', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'mask-ips-'));
+    const script = `
+      await import('./utils/maskConsoleIps.js');
+      const { default: logger } = await import('./utils/logger.js');
+      logger.authEvent('LOGIN_FAILED', { ip: '203.0.113.7' }, 'WARN');
+      logger.error('failed', { ip: '203.0.113.7' });
+      console.log({ ip: '203.0.113.7' });
+      console.error('Error:', new Error('refused 2001:db8::1'));
+      await logger.close();`;
+    try {
+      const { status, stdout, stderr } = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
+        cwd: join(import.meta.dirname, '..'),
+        env: { ...process.env, NODE_OPTIONS: '', LOG_DIR: dir, LOG_MODES: 'error,application,auth' },
+        encoding: 'utf8',
+      });
+      expect(status).toBe(0);
+      const output = stdout + stderr;
+      expect(output.match(/\[IP\]/g)).toHaveLength(4);
+      expect(output).toContain('Error: refused [IP]');
+      expect(output).not.toMatch(/203\.0\.113\.7|2001:db8/);
 
-    logger.error('failed', { ip: '203.0.113.7' });
-    logger.warn('honeypot', { ip: '203.0.113.7' });
-    logger.info('request from 203.0.113.7');
-    logger.auth('[AUTH] 401', null, '203.0.113.7');
-    for (const severity of ['INFO', 'WARN', 'ERROR']) logger.authEvent('LOGIN_FAILED', { ip: '203.0.113.7' }, severity);
-
-    expect(lines).toHaveLength(7);
-    for (const line of lines) {
-      expect(line).toContain('[IP]');
-      expect(line).not.toContain('203.0.113.7');
+      const files = readdirSync(dir);
+      // The clean-up job on the server matches exactly this naming scheme
+      expect(files).toHaveLength(3);
+      for (const file of files) expect(file).toMatch(/^(app|auth|error)-\d{4}-\d{2}-\d{2}\.log$/);
+      const app = files.find(file => file.startsWith('app-'));
+      expect(readFileSync(join(dir, app), 'utf8').match(/203\.0\.113\.7/g)).toHaveLength(2);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
-    for (const [, line] of file.mock.calls) expect(line).toContain('203.0.113.7');
-    expect(file).toHaveBeenCalled();
   });
 });

@@ -17,7 +17,7 @@ services:
     container_name: speculumx_app
     restart: always
     # Docker kann nur nach Größe begrenzen, nicht nach Alter: höchstens 3 Dateien zu je 5 MB.
-    # Deshalb schreibt die App hier keine IP-Adressen hinein (utils/logger.js), sie stehen nur in ./logs.
+    # Deshalb schreibt die App hier keine IP-Adressen hinein (utils/maskConsoleIps.js), sie stehen nur in ./logs.
     logging:
       driver: json-file
       options:
