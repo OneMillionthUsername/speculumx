@@ -604,10 +604,19 @@ export function showAlertModal(message) {
 // ===========================================
 
 // Reload page after a delay
+/**
+ * Loads the current page again as a navigation started by the blog itself.
+ *
+ * After a link from another app or site, Firefox treats location.reload() like the
+ * original link: it withholds the SameSite=Strict login cookie on every reload.
+ * The fragment is left out, otherwise the browser would only scroll.
+ */
+export function reopenCurrentPage(location = window.location) {
+  location.replace(location.pathname + location.search);
+}
+
 export function reloadPageWithDelay(delayMs = 1000) {
-  setTimeout(() => {
-    window.location.reload();
-  }, delayMs);
+  setTimeout(() => reopenCurrentPage(), delayMs);
 }
 
 

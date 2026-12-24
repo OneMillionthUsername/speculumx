@@ -100,6 +100,27 @@ describe('staticPageController.showHomePage lead post', () => {
   });
 });
 
+describe('staticPageController.showCreatePostPage login recheck', () => {
+  const render = async (site, isAdmin) => {
+    mockDb.getAllCategories.mockResolvedValue([]);
+    const res = createRes();
+    res.locals.isAdmin = isAdmin;
+    await staticPageController.showCreatePostPage({ ...createReq(), headers: { 'sec-fetch-site': site } }, res);
+    return res.render.mock.calls[0][1];
+  };
+
+  it('asks for one more load when another site or app led here without a login cookie', async () => {
+    expect(await render('cross-site', false)).toMatchObject({ isAdmin: false, recheckLogin: true });
+  });
+
+  it('does not ask again for its own reload, direct visits, old browsers or a signed-in admin', async () => {
+    for (const site of ['same-origin', 'none', undefined]) {
+      expect((await render(site, false)).recheckLogin).toBe(false);
+    }
+    expect((await render('cross-site', true)).recheckLogin).toBe(false);
+  });
+});
+
 describe('resolvePreviewImage', () => {
   it('returns the first image URL unchanged', () => {
     expect(resolvePreviewImage('<p><img class="x" src="/assets/media/2026/09/a-1.webp" alt="A"></p>')).toEqual({ src: '/assets/media/2026/09/a-1.webp', srcset: null });

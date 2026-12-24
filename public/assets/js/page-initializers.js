@@ -8,7 +8,7 @@
 let initializeBlogEditor = null;
 import { initializeAdminSystem, addAdminMenuItemToNavbar, initializeAdminDelegation } from './admin.js';
 import { isAdminFromServer, getAssetVersion } from './config.js';
-import { initializeCommonDelegation, showElement, hideElement, initializeBlogPostForm } from './common.js';
+import { initializeCommonDelegation, showElement, hideElement, initializeBlogPostForm, reopenCurrentPage } from './common.js';
 
 // Admin- und Kommentar-Funktionen bleiben optional (typeof checks)
 // da sie aus separaten Modulen kommen können
@@ -119,6 +119,12 @@ function getCurrentPageType() {
 async function initializeCreatePage() {
 
   try {
+    // Opened from another app or site: the browser withheld the login cookie, so ask once more from here
+    if (document.getElementById('admin-required')?.dataset.recheckLogin === 'true') {
+      reopenCurrentPage();
+      return;
+    }
+
     // Dynamically import editor + AI assistant only on create page
     if (!initializeBlogEditor) {
       try {
