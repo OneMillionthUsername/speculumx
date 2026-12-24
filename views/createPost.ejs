@@ -18,12 +18,14 @@
                     <div class="alert alert-warning text-center">
                         <h4>🔒 Zugriff verweigert</h4>
                         <p>Sie müssen sich als Administrator anmelden, um Blogposts erstellen zu können.</p>
-                        <button data-action="show-admin-login" class="btn btn-primary">
-                            👑 Als Admin anmelden
-                        </button>
-                        <a href="/" class="btn btn-outline-secondary">
-                            Zur Startseite
-                        </a>
+                        <div class="error-actions">
+                            <button data-action="show-admin-login" class="btn btn-primary">
+                                👑 Als Admin anmelden
+                            </button>
+                            <a href="/" class="btn btn-outline-secondary">
+                                Zur Startseite
+                            </a>
+                        </div>
                     </div>
                 </div>
                 <div id="create-content" class="content-area create-form-section <%= isAdmin ? '' : 'hidden' %>">
