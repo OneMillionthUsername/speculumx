@@ -28,10 +28,10 @@ describe('extractPageContent', () => {
 });
 
 describe('describeCard', () => {
-  it('sends the page to the model and ends the text with the source', async () => {
+  it('sends the page to the model and returns plain text', async () => {
     const model = llm('```json\n{"subtitle":"Ein <b>offenes</b> Modell."}\n```');
     await expect(describeCard({ link, title: 'Neon' }, { fetchPage: page(), llm: model }))
-      .resolves.toEqual({ subtitle: 'Ein offenes Modell. (Quelle: example.org)', model: 'gemini-test' });
+      .resolves.toEqual({ subtitle: 'Ein offenes Modell.', model: 'gemini-test' });
     const { prompt } = model.generateText.mock.calls[0][0];
     expect(prompt).toContain('Titel der Card: Neon');
     expect(prompt).toContain('offenen Gewichten');
@@ -40,7 +40,7 @@ describe('describeCard', () => {
   it('never exceeds the length of the database field', async () => {
     const { subtitle } = await describeCard({ link }, { fetchPage: page(), llm: llm(JSON.stringify({ subtitle: 'Wort '.repeat(200) })) });
     expect(subtitle.length).toBeLessThanOrEqual(500);
-    expect(subtitle).toMatch(/… \(Quelle: example\.org\)$/);
+    expect(subtitle).toMatch(/…$/);
   });
 
   it.each([
@@ -57,13 +57,13 @@ describe('describeCard', () => {
   });
 
   it('reports a page the model found empty', async () => {
-    await expect(describeCard({ link }, { fetchPage: page(), llm: llm('{"subtitle":""}') })).rejects.toBeInstanceOf(CardDescriptionError);
+    await expect(describeCard({ link }, { fetchPage: page(), llm: llm('{"subtitle":""}') })).rejects.toThrow(/zu wenig/);
   });
 
   it('uses Gemini only, even when a Claude key is configured', async () => {
     generateContent.mockResolvedValue({ text: '{"subtitle":"Kostenlos."}' });
     const { subtitle } = await describeCard({ link }, { fetchPage: page() });
-    expect(subtitle).toBe('Kostenlos. (Quelle: example.org)');
+    expect(subtitle).toBe('Kostenlos.');
     expect(claude).not.toHaveBeenCalled();
   });
 });
