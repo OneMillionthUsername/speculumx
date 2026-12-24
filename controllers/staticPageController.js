@@ -301,8 +301,12 @@ async function renderCreatePostView(req, res, { post = null, formAction = '/blog
     const categories = await categoryController.getAllCategories();
     logger.debug('[CREATEPOST] Fetched categories for createPost view', { categoryCount: Array.isArray(categories) ? categories.length : 0 });
 
+    // The SameSite=Strict login cookie is missing when a link in another app or site leads here.
+    // The page then loads itself once more; that request is same-origin, so this cannot loop.
+    const recheckLogin = !isAdmin && req.headers?.['sec-fetch-site'] === 'cross-site';
+
     applySsrNoCache(res, { varyCookie: true });
-    res.render('createPost', { isAdmin, post, csrfToken, formAction, formError, categories, usePrism: true, useTinyMce: true });
+    res.render('createPost', { isAdmin, recheckLogin, post, csrfToken, formAction, formError, categories, usePrism: true, useTinyMce: true });
   } catch (err) {
     logger.error('[CREATEPOST] Error rendering createPost:', err);
     const csrfToken = typeof req.csrfToken === 'function' ? req.csrfToken() : null;

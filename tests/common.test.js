@@ -62,6 +62,13 @@ describe('Common.js Functions', () => {
     document.body.innerHTML = '';
   });
 
+  it('reopens the page as an own navigation without the fragment instead of reloading it', () => {
+    const location = { pathname: '/createPost', search: '?a=1', hash: '#x', replace: jest.fn(), reload: jest.fn() };
+    commonModule.reopenCurrentPage(location);
+    expect(location.replace).toHaveBeenCalledWith('/createPost?a=1');
+    expect(location.reload).not.toHaveBeenCalled();
+  });
+
   describe('DOM Manipulation Functions', () => {
     it('should show elements by ID', () => {
       const element = document.createElement('div');

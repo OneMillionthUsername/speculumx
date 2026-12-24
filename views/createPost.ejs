@@ -14,7 +14,7 @@
             <div class="create-page-container">
                 <h1 class="sr-only">Blogpost erstellen</h1>
                 <!-- Admin-Schutz -->
-                <div id="admin-required" class="content-area create-form-section <%= isAdmin ? 'hidden' : '' %>">
+                <div id="admin-required" class="content-area create-form-section <%= isAdmin ? 'hidden' : '' %>"<% if (typeof recheckLogin !== 'undefined' && recheckLogin) { %> data-recheck-login="true"<% } %>>
                     <div class="alert alert-warning text-center">
                         <h4>🔒 Zugriff verweigert</h4>
                         <p>Sie müssen sich als Administrator anmelden, um Blogposts erstellen zu können.</p>
