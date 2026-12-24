@@ -35,6 +35,16 @@ let isMockMode = false;
  */
 let hasPostLayoutColumn = true;
 
+/**
+ * Categories that initializeDatabaseSchema() adds when they are missing. There is no admin page for categories;
+ * the older ones were entered directly in the database.
+ * @type {ReadonlyArray<{name: string, slug: string}>}
+ */
+const ADDED_CATEGORIES = [
+  { name: 'Internet', slug: 'internet' },
+  { name: 'Technik', slug: 'technik' },
+];
+
 function createMockPool() {
   logger.info('Using mock database pool for testing');
   return {
@@ -431,6 +441,18 @@ export async function initializeDatabaseSchema() {
     // Hinweis: Die Cards-Tabelle wird weiter oben bereits mit created_at, Indizes
     // und published DEFAULT 1 erstellt. Der folgende doppelte Block wurde entfernt,
     // um Konflikte zwischen unterschiedlichen Defaults (0 vs 1) zu vermeiden.
+
+    // The table itself comes from migrations/. Without it, or without the right to write to it, the site still starts.
+    try {
+      for (const { name, slug } of ADDED_CATEGORIES) {
+        await conn.query(
+          'INSERT INTO categories (name, slug) SELECT ?, ? FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM categories WHERE slug = ? OR name = ?)',
+          [name, slug, slug, name],
+        );
+      }
+    } catch (error) {
+      logger.error(`Could not add categories: ${error.message}`);
+    }
 
     console.log('MariaDB schema created/verified successfully');
     logger.info('MariaDB schema created/verified successfully');
