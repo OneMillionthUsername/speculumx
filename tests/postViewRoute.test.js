@@ -43,7 +43,7 @@ function buildApp({ admin = false } = {}) {
   // app.js sets this flag from the auth cookie for every request
   app.use((req, res, next) => { res.locals.isAdmin = admin; next(); });
   // Templates are not under test here
-  app.engine('ejs', (_file, _opts, cb) => cb(null, 'rendered'));
+  app.engine('ejs', (_file, opts, cb) => cb(null, `rendered ${opts.metaDescription}`));
   app.set('view engine', 'ejs');
   app.use(cookieParser());
   app.use(express.json());
@@ -72,6 +72,14 @@ beforeEach(() => {
   fetchCommentsByPostId.mockResolvedValue([]);
   getPostById.mockResolvedValue(POST);
   getPostBySlug.mockResolvedValue(POST);
+});
+
+describe('meta description', () => {
+  it('contains characters, not HTML codes (the template escapes it)', async () => {
+    getPostById.mockResolvedValue({ ...POST, content: '<p>Hey!&nbsp;</p><p>„A“ &amp; 3 &lt; 5</p>' });
+    const res = await request(buildApp()).get('/blogpost/id/7').set('X-Forwarded-For', '203.0.113.50').expect(200);
+    expect(res.text).toBe('rendered Hey! „A“ & 3 < 5');
+  });
 });
 
 describe('view counting', () => {

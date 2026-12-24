@@ -28,7 +28,7 @@ import { authenticateToken, requireAdmin } from '../middleware/authMiddleware.js
 import { validateId, validateSlug } from '../middleware/validationMiddleware.js';
 import logger from '../utils/logger.js';
 import { parseArchiveYear } from '../utils/requestUtils.js';
-import { absoluteMediaUrls, withExcerpts, detectLanguage } from '../public/assets/js/shared/text.js';
+import { absoluteMediaUrls, decodeHtmlEntities, withExcerpts, detectLanguage } from '../public/assets/js/shared/text.js';
 
 const postRouter = express.Router();
 
@@ -84,7 +84,8 @@ async function buildReadPostViewData(req, res, post) {
   const commentMessage = commentStatus ? COMMENT_STATUS_MESSAGES[commentStatus] : null;
   // SEO: individueller Seitentitel + Meta-Description pro Blogpost,
   // sonst zeigt Google für alle Beiträge nur den generischen Site-Titel an.
-  const stripHtml = (s) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  // Entities are decoded after the tags are gone; the template escapes the text again.
+  const stripHtml = (s) => decodeHtmlEntities(String(s || '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
   const pageTitle = post && post.title ? `${post.title} – Sub specie aeternitatis` : undefined;
   const metaDescription = post ? stripHtml(post.description || post.content).slice(0, 160) || undefined : undefined;
   // Hyphenation follows the language of the text (lang attribute), English posts get English rules

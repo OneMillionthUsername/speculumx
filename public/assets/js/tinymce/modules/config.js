@@ -105,7 +105,7 @@ export function getTinyMCEConfig() {
       'searchreplace visualblocks code fullscreen preview | save help',
     ],
     toolbar_mode: 'floating',
-    quickbars_selection_toolbar: 'bold italic underline | quicklink blockquote',
+    quickbars_selection_toolbar: 'bold italic underline | quicklink blockquote customblockquote',
     quickbars_insert_toolbar: 'image media table hr',
     // Clicking an image: float it left/right (text flows around it) or centre it, size S/M/L, wider than the column
     quickbars_image_toolbar: 'alignleft aligncenter alignright | pcimgsmall pcimgmedium pcimglarge pcimgwide | image',
@@ -142,6 +142,11 @@ export function getTinyMCEConfig() {
     // Browse button next to "Quelle" in the image dialog
     file_picker_types: 'image',
     file_picker_callback: (callback) => pickImageForDialog(callback),
+
+    // Umlauts, quotation marks, dashes etc. stay readable in the source view instead of turning into &uuml; or
+    // &bdquo;. Only the invisible non-breaking space is still written as a code (and &, <, > as HTML requires).
+    entity_encoding: 'named',
+    entities: '160,nbsp',
 
     // Keep rich text — but strip pasted inline styles from AI tools (Gemini, ChatGPT)
     valid_elements: '*[*]',

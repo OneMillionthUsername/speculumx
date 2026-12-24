@@ -1,6 +1,8 @@
 // Preview Module
 // Handles preview functionality for blog posts
 
+import { escapeHtml } from '../../shared/text.js';
+
 /**
  * Get DOMPurify instance - either from window global or dynamic import
  */
@@ -83,7 +85,7 @@ export function updatePreview() {
 
     // Add title if present
     if (title && title.trim()) {
-      previewHTML += `<h1 class="preview-title-heading">${DOMPurify.sanitize(title, sanitizeOptions)}</h1>`;
+      previewHTML += `<h1 class="preview-title-heading">${escapeHtml(title)}</h1>`;
     }
 
     // Add tags if present
@@ -92,7 +94,7 @@ export function updatePreview() {
       if (tagList.length > 0) {
         previewHTML += '<div class="preview-tags">';
         tagList.forEach(tag => {
-          previewHTML += `<span class="preview-tag">${DOMPurify.sanitize(tag, sanitizeOptions)}</span>`;
+          previewHTML += `<span class="preview-tag">${escapeHtml(tag)}</span>`;
         });
         previewHTML += '</div>';
       }
