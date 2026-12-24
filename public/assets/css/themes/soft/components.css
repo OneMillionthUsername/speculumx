@@ -786,8 +786,10 @@ a.page-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(--surf
     flex-direction: column;
     align-items: center;
     gap: 8px;
+    pointer-events: none; /* the box also covers the space of the closed options */
 }
 .menu-toggle, .menu-option {
+    pointer-events: auto;
     display: grid;
     place-items: center;
     width: 48px;
