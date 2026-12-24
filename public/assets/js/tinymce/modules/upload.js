@@ -10,14 +10,15 @@ import { showNotification, getPostIdFromPath } from '../../common.js';
  * @throws {Error} If validation fails
  */
 function validateImageBeforeUpload(blob) {
+  // Same formats as the server (middleware/uploadMiddleware.js), which would refuse a GIF
+  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+  if (!allowedTypes.includes(blob.type)) {
+    throw new Error(`Ungültiger Dateityp: ${blob.type}. Erlaubt: JPEG, PNG, WebP`);
+  }
+
   const maxSize = 10 * 1024 * 1024; // 10MB
   if (blob.size > maxSize) {
     throw new Error(`Bild zu groß (${(blob.size / 1024 / 1024).toFixed(2)}MB). Maximum: 10MB`);
-  }
-
-  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
-  if (!allowedTypes.includes(blob.type)) {
-    throw new Error(`Ungültiger Dateityp: ${blob.type}. Erlaubt: JPEG, PNG, GIF, WebP`);
   }
 }
 

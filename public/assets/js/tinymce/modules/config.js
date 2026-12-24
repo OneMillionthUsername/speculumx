@@ -3,6 +3,7 @@
 
 import { getAssetVersion } from '../../config.js';
 import { uploadImageMultipart } from './upload.js';
+import { pickImageForDialog, setupImagePicker } from './image-picker.js';
 import { setupCustomButtons } from './buttons.js';
 import { setupDesign, getDesignFormats, getDesignStyleFormats } from './design.js';
 import { applyTinyMCETheme, isBoxesTheme, isSoftTheme } from './theme.js';
@@ -100,7 +101,7 @@ export function getTinyMCEConfig() {
     toolbar: [
       'undo redo | bold italic underline strikethrough | fontfamily fontsize forecolor backcolor',
       'alignleft aligncenter alignright alignjustify | bullist numlist outdent indent',
-      'pcdesign | link image media table | codesample blockquote customblockquote hr pagebreak | emoticons charmap',
+      'pcdesign | imageupload | link image media table | codesample blockquote customblockquote hr pagebreak | emoticons charmap',
       'searchreplace visualblocks code fullscreen preview | save help',
     ],
     toolbar_mode: 'floating',
@@ -137,6 +138,10 @@ export function getTinyMCEConfig() {
     images_upload_handler: async (blobInfo, progress) => {
       return await uploadImageMultipart(blobInfo, progress);
     },
+
+    // Browse button next to "Quelle" in the image dialog
+    file_picker_types: 'image',
+    file_picker_callback: (callback) => pickImageForDialog(callback),
 
     // Keep rich text — but strip pasted inline styles from AI tools (Gemini, ChatGPT)
     valid_elements: '*[*]',
@@ -196,6 +201,7 @@ export function getTinyMCEConfig() {
       // Register custom buttons
       setupCustomButtons(editor);
       setupDesign(editor);
+      setupImagePicker(editor);
       
       // Make images responsive
       const makeImagesResponsive = () => {

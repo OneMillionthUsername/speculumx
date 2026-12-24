@@ -17,7 +17,8 @@ const imageFilter = (_req, file, cb) => {
     'image/webp',
   ];
 
-  const allowedExtensions = ['.jpg', '.jpeg', '.png', '.webp'];
+  // .jfif: the name Windows often gives to JPEGs saved from the browser
+  const allowedExtensions = ['.jpg', '.jpeg', '.jfif', '.png', '.webp'];
   const fileExt = path.extname(file.originalname).toLowerCase();
 
   if (allowedMimes.includes(file.mimetype) && allowedExtensions.includes(fileExt)) {
