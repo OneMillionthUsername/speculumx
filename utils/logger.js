@@ -4,11 +4,15 @@
  * Writes logs into per-purpose files under `logs/` and also prints to
  * the console. Provides `error`, `warn`, `info`, `debug`, `access` and
  * `auth` helpers and performs daily rotation of files.
+ *
+ * IP addresses are only written to the files. The console ends up in the Docker
+ * log, which can be limited by size but not by age, so they are masked there.
  */
 
 import { createWriteStream, existsSync, mkdirSync, accessSync, constants } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { redactIps } from './redactIps.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -171,7 +175,7 @@ class Logger {
     const formatted = this.formatMessage('ERROR', message, extra);
         
     // In Konsole UND Datei schreiben
-    console.error(formatted);
+    console.error(redactIps(formatted));
     this.writeToFile('error', formatted);
     this.writeToFile('application', formatted);
   }
@@ -180,7 +184,7 @@ class Logger {
     if (!this.shouldLog('WARN')) return;
         
     const formatted = this.formatMessage('WARN', message, extra);
-    console.warn(formatted);
+    console.warn(redactIps(formatted));
     this.writeToFile('application', formatted);
   }
 
@@ -188,7 +192,7 @@ class Logger {
     if (!this.shouldLog('INFO')) return;
         
     const formatted = this.formatMessage('INFO', message, extra);
-    console.log(formatted);
+    console.log(redactIps(formatted));
     this.writeToFile('application', formatted);
   }
 
@@ -196,7 +200,7 @@ class Logger {
     if (!this.shouldLog('DEBUG')) return;
         
     const formatted = this.formatMessage('DEBUG', message, extra);
-    console.log(formatted);
+    console.log(redactIps(formatted));
     this.writeToFile('debug', formatted);
     this.writeToFile('application', formatted);
   }
@@ -216,7 +220,7 @@ class Logger {
     if (ip) extra.ip = ip;
 
     const formatted = this.formatMessage('AUTH', message, extra);
-    console.log(formatted);
+    console.log(redactIps(formatted));
     this.writeToFile('auth', formatted);
     this.writeToFile('application', formatted);
   }
@@ -227,11 +231,11 @@ class Logger {
     const formatted = this.formatRfc5424AuthEvent(eventType, fields, normalizedSeverity);
 
     if (normalizedSeverity === 'ERROR') {
-      console.error(formatted);
+      console.error(redactIps(formatted));
     } else if (normalizedSeverity === 'WARN') {
-      console.warn(formatted);
+      console.warn(redactIps(formatted));
     } else {
-      console.log(formatted);
+      console.log(redactIps(formatted));
     }
 
     this.writeToFile('auth', formatted);

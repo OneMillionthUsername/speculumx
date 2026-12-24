@@ -209,6 +209,7 @@ Wichtige Variablen (siehe `.env.example`):
 - `LOG_LEVEL`, optional `LOG_DIR` (z. B. `/app/logs` im Container)
 - `LOG_MODES` (CSV: `error,application,debug,auth,access`), optional `LOG_ACCESS_ENABLED`, `LOG_AUTH_ENABLED`
 - Access-Logs in der App sind standardmäßig deaktiviert (Nginx übernimmt); nur bei Bedarf mit `LOG_ACCESS_ENABLED=true` aktivieren
+- IP-Adressen stehen nur in den Dateien unter `LOG_DIR`. In der Konsole (und damit im Docker-Log) erscheint stattdessen `[IP]`
 - optional für Syslog-kompatible Auth-Audits: `SYSLOG_APP_NAME`, `SYSLOG_HOSTNAME`
 - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`
 - `JWT_SECRET`
