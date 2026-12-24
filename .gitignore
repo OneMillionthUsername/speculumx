@@ -7,6 +7,8 @@ node_modules/
 !docs/*.md
 *.sql
 media/
+# Copied from node_modules by scripts/copy-prism.mjs (postinstall)
+public/vendor/prismjs/
 ssl/
 BildHochladen.js
 docker-compose.override.yml

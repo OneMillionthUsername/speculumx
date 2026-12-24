@@ -24,6 +24,14 @@ export class CardControllerException extends Error {
   }
 }
 
+// The image of a card could not be downloaded or is not an image
+export class CardImageException extends CardControllerException {
+  constructor(message, details = null) {
+    super(message, details);
+    this.name = 'CardImageException';
+  }
+}
+
 export class CommentControllerException extends Error {
   constructor(message, details = null) {
     super(message);

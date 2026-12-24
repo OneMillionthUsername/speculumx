@@ -32,6 +32,8 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use('/cards', cardRouter);
 
+const { CardImageException } = await import('../models/customExceptions.js');
+
 const card = { title: 'Titel', link: 'https://example.org/a', img_link: '/assets/img/card-default.webp' };
 
 describe('card routes return to the card list', () => {
@@ -50,6 +52,15 @@ describe('card routes return to the card list', () => {
     cardController.createCard.mockResolvedValue({ id: 6 });
     const res = await request(app).post('/cards/create').type('form').send(card).expect(303);
     expect(res.headers.location).toBe('/cards/manage');
+  });
+
+  it('to the form, with the reason, when the image cannot be loaded', async () => {
+    cardController.createCard.mockRejectedValue(new CardImageException('HTTP 404'));
+    cardController.updateCard.mockRejectedValue(new Error('database down'));
+    const created = await request(app).post('/cards/create').type('form').send(card).expect(303);
+    expect(created.headers.location).toBe('/cards/create?error=image');
+    const updated = await request(app).post('/cards/5/update').type('form').send(card).expect(303);
+    expect(updated.headers.location).toBe('/cards/5/edit?error=1');
   });
 
   it('after deleting, not to the edit page of the deleted card', async () => {

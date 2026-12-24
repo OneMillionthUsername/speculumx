@@ -3,7 +3,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import { fileTypeFromBuffer } from 'file-type';
+import { DOMAIN } from '../config/config.js';
 import { CARD_DIGEST, CARD_MEDIA_DIR, CARD_MEDIA_URL, DEFAULT_CARD_IMAGE } from '../config/cardDigest.js';
+import { CardImageException } from '../models/customExceptions.js';
 import { safeFetch } from '../utils/safeFetch.js';
 import { findLicensedImage } from './imageLicenseService.js';
 import { generateIllustration } from './imageGenerationService.js';
@@ -17,12 +19,17 @@ import { motifLink } from '../public/assets/js/shared/cardMotifs.js';
  *      title the static default image (DEFAULT_CARD_IMAGE)
  * Every failure falls through to the next source, so a card always gets an image.
  *
+ * An external image that an admin enters by hand is re-hosted as well (rehostCardImage).
+ *
  * Images are stored locally, never hot-linked: the visitor's IP address is then not sent to a
  * third party, and the image cannot disappear or change. views/index.ejs expects the files
  * <name>-344.webp and <name>-688.webp next to a local img_link <name>.webp.
  */
 
 const ACCEPTED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+// What an admin may link to; sharp reports AVIF as 'heif'
+const REHOST_FORMATS = new Set(['jpeg', 'png', 'webp', 'gif', 'heif', 'svg']);
+const MAX_INPUT_PIXELS = 50_000_000;
 const MAX_DOWNLOAD_BYTES = 10 * 1024 * 1024;
 
 /**
@@ -43,7 +50,7 @@ export async function saveCardImage(buffer, { prefix, key, minWidth, minHeight, 
   if (!type || !ACCEPTED_TYPES.has(type.mime)) {
     throw new Error(`unsupported image type ${type?.mime ?? 'unknown'}`);
   }
-  const source = sharp(buffer, { failOn: 'error', limitInputPixels: 50_000_000 }).rotate();
+  const source = sharp(buffer, { failOn: 'error', limitInputPixels: MAX_INPUT_PIXELS }).rotate();
   const { width, height } = await sharp(buffer).metadata();
   if (!width || !height || width < minWidth || height < minHeight) {
     throw new Error(`image too small (${width}x${height})`);
@@ -60,7 +67,73 @@ export async function saveCardImage(buffer, { prefix, key, minWidth, minHeight, 
 }
 
 /**
- * Deletes the files of a card image that this module created (AI-generated or licensed, stored as
+ * True for an image URL that makes the reader's browser contact another server.
+ * @param {string} imgLink
+ * @returns {boolean}
+ */
+export function isExternalImage(imgLink) {
+  if (!/^https?:\/\//i.test(String(imgLink ?? ''))) return false;
+  try {
+    return new URL(imgLink).hostname.replace(/^www\./, '') !== DOMAIN.replace(/^www\./, '');
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Downloads an external card image and stores it in the media folder. The motif stays uncropped, so the
+ * CSS (object-fit: cover) shows the same section as with the external file; the -344 and -688
+ * variants are just large enough to fill 344x310 and 688x620. Local links are returned unchanged.
+ * @param {string} imgLink - img_link of a card.
+ * @param {Object} [deps]
+ * @param {Function} [deps.download]
+ * @param {string} [deps.mediaDir]
+ * @param {string} [deps.mediaUrl]
+ * @returns {Promise<string>} Local img_link, e.g. /assets/media/cards/ext-1a2b3c4d5e6f.webp
+ * @throws {CardImageException} When the image cannot be downloaded or read.
+ */
+export async function rehostCardImage(imgLink, { download = safeFetch, mediaDir = CARD_MEDIA_DIR, mediaUrl = CARD_MEDIA_URL } = {}) {
+  if (!isExternalImage(imgLink)) return imgLink;
+  let body, animated;
+  try {
+    const response = await download(imgLink, {
+      headers: { Accept: 'image/*', 'User-Agent': CARD_DIGEST.userAgent },
+      maxBytes: MAX_DOWNLOAD_BYTES,
+      timeoutMs: 20_000,
+    });
+    if (response.status !== 200) throw new Error(`HTTP ${response.status}`);
+    body = response.body;
+    const { format, pages } = await sharp(body, { limitInputPixels: MAX_INPUT_PIXELS }).metadata();
+    if (!REHOST_FORMATS.has(format)) throw new Error(`unsupported image type ${format}`);
+    animated = pages > 1;
+  } catch (error) {
+    throw new CardImageException(`Card image not usable: ${error.message}`, error);
+  }
+
+  const variant = (size) => {
+    const image = sharp(body, { limitInputPixels: MAX_INPUT_PIXELS, animated });
+    // Animations carry no EXIF orientation, and sharp cannot rotate them
+    return (animated ? image : image.rotate()).resize({ withoutEnlargement: true, ...size }).webp({ quality: 82 }).toBuffer();
+  };
+  let files;
+  try {
+    files = [
+      ['-344', await variant({ width: 344, height: 310, fit: 'outside' })],
+      ['-688', await variant({ width: 688, height: 620, fit: 'outside' })],
+      ['', await variant({ width: 1032 })],
+    ];
+  } catch (error) {
+    throw new CardImageException(`Card image not readable: ${error.message}`, error);
+  }
+
+  const name = `ext-${crypto.createHash('sha1').update(imgLink).digest('hex').slice(0, 12)}`;
+  await fs.mkdir(mediaDir, { recursive: true });
+  for (const [suffix, data] of files) await fs.writeFile(path.join(mediaDir, `${name}${suffix}.webp`), data);
+  return `${mediaUrl}/${name}.webp`;
+}
+
+/**
+ * Deletes the files of a card image that this module created (AI-generated, licensed or re-hosted, stored as
  * <name>.webp, <name>-344.webp and <name>-688.webp). Anything else - the default image, external
  * URLs, files uploaded by hand - is left alone.
  * @param {string} imgLink - img_link of the deleted card.
@@ -71,7 +144,7 @@ export async function saveCardImage(buffer, { prefix, key, minWidth, minHeight, 
  */
 export async function removeCardImageFiles(imgLink, { mediaDir = CARD_MEDIA_DIR, mediaUrl = CARD_MEDIA_URL } = {}) {
   const link = String(imgLink ?? '');
-  const match = /^((?:ai|lic)-[0-9a-f]{12})\.webp$/.exec(path.posix.basename(link));
+  const match = /^((?:ai|lic|ext)-[0-9a-f]{12})\.webp$/.exec(path.posix.basename(link));
   if (!match || path.posix.dirname(link) !== mediaUrl) return 0;
   let removed = 0;
   for (const suffix of ['', '-344', '-688']) {

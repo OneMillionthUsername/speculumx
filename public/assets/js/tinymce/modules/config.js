@@ -47,7 +47,7 @@ export function getTinyMCEConfig() {
     ] : [
       '/assets/js/tinymce/skins/content/default/content.min.css',
       'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Crimson+Text:wght@400;600;700&display=swap',
-      'https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-okaidia.min.css',
+      '/assets/css/prism-okaidia.min.css',
       '/assets/css/tinymce-content.css',
       '/assets/css/content.css',
     ],
@@ -245,7 +245,7 @@ export function getTinyMCEConfig() {
         if (!light && doc && doc.head) {
           var link = doc.createElement('link');
           link.rel = 'stylesheet';
-          link.href = 'https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-okaidia.min.css';
+          link.href = '/assets/css/prism-okaidia.min.css';
           doc.head.appendChild(link);
         }
       });

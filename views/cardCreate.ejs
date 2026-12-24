@@ -12,7 +12,7 @@
                     <div class="alert alert-warning">Nur Admins koennen Cards verwalten.</div>
                 <% } else { %>
                     <% if (typeof error !== 'undefined' && error) { %>
-                        <div class="alert alert-danger">Card konnte nicht gespeichert werden.</div>
+                        <div class="alert alert-danger">Card konnte nicht gespeichert werden.<% if (error === 'image') { %> Das Bild ließ sich nicht laden. Bitte eine andere Adresse angeben oder das Bild hochladen.<% } %></div>
                     <% } %>
                     <form method="POST" action="<%= action %>" id="card-form">
                         <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>

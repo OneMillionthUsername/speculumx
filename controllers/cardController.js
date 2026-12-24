@@ -1,12 +1,15 @@
 import { DatabaseService } from '../databases/mariaDB.js';
 import { Card } from '../models/cardModel.js';
-import { CardControllerException } from '../models/customExceptions.js';
+import { CardControllerException, CardImageException } from '../models/customExceptions.js';
+import { rehostCardImage } from '../services/cardImageService.js';
 
 /**
- * Erstellt eine neue Karte (Card) nach Validierung der Eingabedaten.
+ * Erstellt eine neue Karte (Card) nach Validierung der Eingabedaten. Ein externes Bild wird
+ * heruntergeladen und lokal gespeichert, damit Leser keine fremden Server kontaktieren.
  *
  * @param {Object} cardData - Rohdaten für die Karte (title, description, img_link, etc.).
  * @returns {Promise<Card>} Die erstellte und validierte `Card`-Instanz.
+ * @throws {CardImageException} Wenn das externe Bild nicht geladen werden kann.
  * @throws {CardControllerException} Wenn die Validierung oder DB-Operation fehlschlägt.
  */
 const createCard = async (cardData) => {
@@ -15,11 +18,13 @@ const createCard = async (cardData) => {
     throw new CardControllerException('Validation failed: ' + error.details.map(d => d.message).join('; '));
   }
   try {
+    value.img_link = await rehostCardImage(value.img_link);
     const result = await DatabaseService.createCard(value);
     // DatabaseService.createCard returns { success: true, card: {...} }
     const created = result && result.card ? result.card : result;
     return new Card(created);
   } catch (error) {
+    if (error instanceof CardImageException) throw error;
     throw new CardControllerException(`Error creating card: ${error.message}`, error);
   }
 };
@@ -145,9 +150,11 @@ const updateCard = async (id, cardData) => {
     throw new CardControllerException('Validation failed: ' + error.details.map(d => d.message).join('; '));
   }
   try {
+    value.img_link = await rehostCardImage(value.img_link);
     await DatabaseService.updateCard(id, value);
     return new Card({ ...value, id });
   } catch (err) {
+    if (err instanceof CardImageException) throw err;
     throw new CardControllerException(`Error updating card: ${err.message}`, err);
   }
 };

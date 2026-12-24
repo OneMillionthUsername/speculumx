@@ -4,6 +4,7 @@ import { strictLimiter } from '../utils/limiters.js';
 import { authenticateToken, requireAdmin } from '../middleware/authMiddleware.js';
 import { celebrate, Joi, Segments } from 'celebrate';
 import csrfProtection from '../utils/csrf.js';
+import { CardImageException } from '../models/customExceptions.js';
 import logger from '../utils/logger.js';
 import { applySsrNoCache, getSsrAdmin } from '../utils/utils.js';
 import { imageUpload } from '../middleware/uploadMiddleware.js';
@@ -30,6 +31,10 @@ const imgLinkSchema = Joi.alternatives().try(
   Joi.string().uri({ scheme: ['http', 'https'] }),
   Joi.string().pattern(/^\/[^/\0][^\0]*$/),
 );
+
+// ?error= after a failed save: 'image' (the image could not be loaded) or '1' (anything else)
+const errorCode = error => (error instanceof CardImageException ? 'image' : '1');
+const readErrorCode = req => (req.query?.error ? (req.query.error === 'image' ? 'image' : '1') : null);
 
 /**
  * The image of a submitted card form. `motif` is "auto", a motif id, "original" (the external image that was
@@ -85,7 +90,7 @@ cardRouter.get('/create',
   (req, res) => {
     const isAdmin = getSsrAdmin(res);
     const csrfToken = typeof req.csrfToken === 'function' ? req.csrfToken() : null;
-    const error = req.query && req.query.error ? '1' : null;
+    const error = readErrorCode(req);
     applySsrNoCache(res, { varyCookie: true });
     return res.render('cardCreate', { isAdmin, csrfToken, error, motifs: MOTIFS, chosenMotif: 'auto' });
   },
@@ -107,7 +112,7 @@ cardRouter.post('/create',
       return res.redirect(303, '/cards/manage');
     } catch (error) {
       logger.error('Error creating card (SSR):', error);
-      return res.redirect(303, '/cards/create?error=1');
+      return res.redirect(303, `/cards/create?error=${errorCode(error)}`);
     }
   },
 );
@@ -170,7 +175,7 @@ cardRouter.get('/:id/edit',
     const cardId = parseInt(req.params.id);
     const isAdmin = getSsrAdmin(res);
     const csrfToken = typeof req.csrfToken === 'function' ? req.csrfToken() : null;
-    const error = req.query && req.query.error ? '1' : null;
+    const error = readErrorCode(req);
     try {
       const card = await cardController.getCardById(cardId);
       applySsrNoCache(res, { varyCookie: true });
@@ -206,7 +211,7 @@ cardRouter.post('/:id/update',
       return res.redirect(303, `/cards/manage#card-${cardId}`);
     } catch (err) {
       logger.error('Error updating card (SSR):', err);
-      return res.redirect(303, `/cards/${cardId}/edit?error=1`);
+      return res.redirect(303, `/cards/${cardId}/edit?error=${errorCode(err)}`);
     }
   },
 );

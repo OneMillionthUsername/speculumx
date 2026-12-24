@@ -184,3 +184,4 @@ Danach prüfen, ob die Testmail bei office@ angekommen ist, auch im Spam-Ordner.
 - Ein zweiter Lauf in derselben Woche legt weitere Entwürfe aus dem Rest der Meldungen an. Vorher `--dry-run` nutzen.
 - Das Standardbild lässt sich ersetzen, indem die drei Dateien `card-default.webp`, `-344.webp` und `-688.webp` in `public/assets/img/` ausgetauscht werden (Größen 1032×930, 344×310, 688×620). `npm run cards:default-image` rendert das mitgelieferte Bild neu.
 - KI-Bilder tragen das unsichtbare SynthID-Wasserzeichen von Google. Eine sichtbare Kennzeichnung gibt es nicht. Die Dateinamen mit `ai-` zeigen, welche Bilder generiert sind.
+- Von Hand eingetragene externe Bild-URLs werden beim Speichern der Card heruntergeladen und als `ext-…` in `public/assets/media/cards/` abgelegt, damit Browser der Leser keine fremden Server kontaktieren. Lässt sich ein Bild nicht laden, wird die Card nicht gespeichert und das Formular nennt den Grund.
