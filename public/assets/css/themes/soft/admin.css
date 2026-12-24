@@ -112,6 +112,9 @@
     box-shadow: var(--shadow-2);
     text-align: left;
 }
+/* A backdrop filter makes the section the frame for position: fixed inside it. The editor's full screen would
+   then start at the section instead of the window: shifted, cut off on the right, page header still in view. */
+.tox-fullscreen .create-form-section { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .create-form { width: 100%; }
 .label-icon { margin-right: 0.3rem; }
 #admin-required.content-area, #create-content.content-area { text-align: left; }

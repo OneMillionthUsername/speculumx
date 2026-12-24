@@ -292,3 +292,10 @@ describe('colours', () => {
     for (const file of ['base', 'pages']) expect(read(`public/assets/css/themes/boxes/${file}.css`)).not.toMatch(/#[0-9a-f]{3,8}\b(?=[;\s,)])/i);
   });
 });
+
+describe('editor in full screen', () => {
+  it('lifts the backdrop filter of the form section, which would shift the full-screen editor', () => {
+    const css = read('public/assets/css/themes/soft/admin.css');
+    expect(css).toMatch(/\.tox-fullscreen \.create-form-section \{[^}]*[^-]backdrop-filter: none/);
+  });
+});
