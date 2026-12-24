@@ -85,6 +85,8 @@
     <meta name="robots" content="<%= metaRobots %>">
     <% } %>
 
+    <link rel="alternate" type="application/rss+xml" title="Sub specie aeternitatis" href="/feed.xml">
+
     <% if (typeof extraHead !== 'undefined' && extraHead) { %>
     <%- extraHead %>
     <% } %>
@@ -113,6 +115,7 @@
                 <a href="/about">Kontakt</a> <span aria-hidden="true">&nbsp;|&nbsp;</span>
                 <a href="/posts">Blogposts</a> <span aria-hidden="true">&nbsp;|&nbsp;</span>
                 <a href="/blogpost/archive">Archiv</a> <span aria-hidden="true">&nbsp;|&nbsp;</span>
+                <a href="/feed.xml">RSS</a> <span aria-hidden="true">&nbsp;|&nbsp;</span>
                 <a href="/impressum">Impressum</a> <span aria-hidden="true">&nbsp;|&nbsp;</span>
                 <a href="/datenschutz">Datenschutz</a>
             </nav>

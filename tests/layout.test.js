@@ -78,6 +78,14 @@ describe('layout.ejs', () => {
     }
   });
 
+  it('announces the RSS feed to feed readers and links it in the footer, in every theme', () => {
+    for (const theme of [resolveTheme('boxes', ''), resolveTheme('soft', ''), resolveTheme('radical', ''), undefined]) {
+      const html = render({ theme });
+      expect(html).toContain('<link rel="alternate" type="application/rss+xml" title="Sub specie aeternitatis" href="/feed.xml">');
+      expect(html).toContain('<a href="/feed.xml">RSS</a>');
+    }
+  });
+
   it('marks the current page in the soft navbar', () => {
     const html = render({ theme: resolveTheme('soft', ''), currentPath: '/blogpost/archive' });
 
