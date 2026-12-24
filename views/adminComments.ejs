@@ -1,0 +1,95 @@
+<%
+    pageTitle = 'Kommentare verwalten - Admin';
+    metaDescription = '';
+    metaRobots = 'noindex, nofollow';
+    const __sortLabels = { newest: 'Neueste zuerst', oldest: 'Älteste zuerst', 'name-asc': 'Name A–Z', 'name-desc': 'Name Z–A' };
+%>
+<%# Text with the search terms marked; every part is escaped %>
+<% const __marked = (parts) => { parts.forEach(function(part) { %><% if (part.match) { %><mark><%= part.text %></mark><% } else { %><%= part.text %><% } %><% }); }; %>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="content-area">
+
+                <h2 class="mb-4">Kommentare verwalten</h2>
+
+                <% if (message) { %>
+                    <div class="alert <%= status === 'saved' || status === 'deleted' ? 'alert-success' : 'alert-danger' %>" role="status"><%= message %></div>
+                <% } %>
+
+                <div class="admin-comments-tools">
+                    <form class="search-page-form" action="/comments/manage" method="GET" role="search" aria-label="Kommentare durchsuchen">
+                        <label for="comments-search" class="sr-only">Suchbegriff</label>
+                        <input id="comments-search" class="form-control search-page-input" type="search" name="q" value="<%= q %>"
+                               placeholder="Name, Text oder Beitrag …" maxlength="100" autocomplete="off">
+                        <% if (sort !== 'newest') { %><input type="hidden" name="sort" value="<%= sort %>"><% } %>
+                        <button type="submit" class="btn btn-outline-primary">Suchen</button>
+                    </form>
+                    <nav class="btn-group" aria-label="Sortierung">
+                        <% sortLinks.forEach(function(link) { %>
+                            <a href="<%= link.href %>" class="btn btn-sm btn-outline-secondary<%= link.id === sort ? ' active' : '' %>"<% if (link.id === sort) { %> aria-current="true"<% } %>><%= __sortLabels[link.id] %></a>
+                        <% }); %>
+                    </nav>
+                    <p class="text-muted">
+                        <% if (q && terms.length === 0) { %>
+                            Bitte gib mindestens zwei Zeichen ein. Angezeigt werden alle Kommentare.
+                        <% } else if (q) { %>
+                            <%= total %> Treffer für „<%= q %>“ · <a href="/comments/manage">Suche zurücksetzen</a>
+                        <% } else { %>
+                            <%= total %> <%= total === 1 ? 'Kommentar' : 'Kommentare' %>
+                        <% } %>
+                    </p>
+                </div>
+
+                <% if (comments.length > 0) { %>
+                    <div id="comments-admin-list">
+                        <% comments.forEach(function(comment) { %>
+                            <article class="admin-comment" id="comment-<%= comment.id %>">
+                                <div class="admin-comment-date"><%= new Date(comment.created_at).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) %></div>
+                                <div>
+                                    <h3 class="admin-comment-name"><% __marked(comment.usernameParts); %></h3>
+                                    <p class="admin-comment-post">zu <a href="/blogpost/id/<%= comment.postId %>#comments-section"><% __marked(comment.postTitleParts); %></a></p>
+                                    <% if (!comment.visible) { %><p class="admin-comment-post text-muted">Im Blog nicht sichtbar</p><% } %>
+                                </div>
+                                <div>
+                                    <p class="admin-comment-text"><% __marked(comment.textParts); %></p>
+                                    <div class="admin-comment-actions">
+                                        <details class="admin-comment-edit">
+                                            <summary class="btn btn-sm btn-outline-warning">Bearbeiten</summary>
+                                            <form method="POST" action="/comments/manage/<%= comment.postId %>/<%= comment.id %>/update<%= listState %>">
+                                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                <div class="form-group">
+                                                    <label for="comment-name-<%= comment.id %>">Name</label>
+                                                    <input id="comment-name-<%= comment.id %>" class="form-control" type="text" name="username" value="<%= comment.username %>" maxlength="50" autocomplete="off">
+                                                </div>
+                                                <div class="form-group">
+                                                    <label for="comment-text-<%= comment.id %>">Kommentar</label>
+                                                    <%# The line break after the tag is dropped by the browser, so a leading one in the text survives %>
+                                                    <textarea id="comment-text-<%= comment.id %>" class="form-control" name="text" rows="5" maxlength="1000" required>
+<%= comment.text %></textarea>
+                                                </div>
+                                                <button type="submit" class="btn btn-sm btn-primary">Speichern</button>
+                                            </form>
+                                        </details>
+                                        <form method="POST" action="/comments/manage/<%= comment.postId %>/<%= comment.id %>/delete<%= listState %>">
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Kommentar von „<%= comment.username %>“ endgültig löschen?">Löschen</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </article>
+                        <% }); %>
+                    </div>
+                    <%- include('partials/pagination', { pagination }) %>
+                <% } else { %>
+                    <p class="text-muted"><%= q ? 'Keine Kommentare gefunden.' : 'Noch keine Kommentare vorhanden.' %></p>
+                <% } %>
+
+            </div>
+        </div>
+    </div>
+    <nav class="navigation mt-4 mb-5" aria-label="Seiten-Navigation">
+        <a href="/admin" class="btn btn-outline-secondary">Zurück zum Admin-Panel</a>
+    </nav>
+</div>
