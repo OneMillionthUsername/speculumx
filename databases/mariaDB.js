@@ -487,6 +487,24 @@ function buildSearchClauses(terms) {
   };
 }
 
+// Every term must occur in the name, the text or the title of the post (tables: comments c, posts p).
+function buildCommentSearch(terms) {
+  const like = (column) => `${column} LIKE ? ESCAPE '${SEARCH_LIKE_ESCAPE}'`;
+  if (!Array.isArray(terms) || terms.length === 0) return { where: '', params: [] };
+  return {
+    where: `WHERE ${terms.map(() => `(${like('c.username')} OR ${like('c.text')} OR ${like('p.title')})`).join(' AND ')}`,
+    params: terms.flatMap(term => Array(3).fill(`%${escapeLikeTerm(term)}%`)),
+  };
+}
+
+// Orders of the admin comment list; the id keeps the pages stable when dates or names are equal.
+const COMMENT_ORDERS = Object.freeze({
+  newest: 'c.created_at DESC, c.id DESC',
+  oldest: 'c.created_at ASC, c.id ASC',
+  'name-asc': 'c.username ASC, c.created_at DESC, c.id DESC',
+  'name-desc': 'c.username DESC, c.created_at DESC, c.id DESC',
+});
+
 export const DatabaseService = {
   // Posts
   /**
@@ -1649,6 +1667,65 @@ export const DatabaseService = {
     } catch (error) {
       logger.error(`Error in getCommentsByPostId: ${error.message}`);
       throw new databaseError(`Error in getCommentsByPostId: ${error.message}`, error);
+    } finally {
+      if (conn) conn.release();
+    }
+  },
+  // Admin list: comments of all posts, hidden ones included.
+  async getCommentsCountAdmin(terms = []) {
+    let conn;
+    try {
+      conn = await getDatabasePool().getConnection();
+      const { where, params } = buildCommentSearch(terms);
+      const result = await conn.query(
+        `SELECT COUNT(*) AS count FROM comments c JOIN posts p ON p.id = c.postId ${where}`,
+        params,
+      );
+      return Number(result[0].count) || 0;
+    } catch (error) {
+      throw new databaseError(`Error in getCommentsCountAdmin: ${error.message}`, error);
+    } finally {
+      if (conn) conn.release();
+    }
+  },
+  async getCommentsPaginatedAdmin({ terms = [], sort = 'newest', limit, offset }) {
+    let conn;
+    try {
+      conn = await getDatabasePool().getConnection();
+      const { where, params } = buildCommentSearch(terms);
+      const order = Object.hasOwn(COMMENT_ORDERS, sort) ? COMMENT_ORDERS[sort] : COMMENT_ORDERS.newest;
+      const result = await conn.query(
+        `SELECT c.id, c.postId, c.username, c.text, c.created_at, c.approved, c.published, p.title AS postTitle
+         FROM comments c JOIN posts p ON p.id = c.postId ${where} ORDER BY ${order} LIMIT ? OFFSET ?`,
+        [...params, limit, offset],
+      );
+      return result.map(comment => ({
+        id: Number(comment.id),
+        postId: Number(comment.postId),
+        postTitle: comment.postTitle,
+        username: comment.username,
+        text: comment.text,
+        created_at: comment.created_at,
+        visible: Boolean(comment.approved) && Boolean(comment.published),
+      }));
+    } catch (error) {
+      throw new databaseError(`Error in getCommentsPaginatedAdmin: ${error.message}`, error);
+    } finally {
+      if (conn) conn.release();
+    }
+  },
+  async updateComment(commentId, postId, { username, text }) {
+    let conn;
+    try {
+      conn = await getDatabasePool().getConnection();
+      const result = await conn.query(
+        'UPDATE comments SET username = ?, text = ? WHERE id = ? AND postId = ?',
+        [username, text, commentId, postId],
+      );
+      return result.affectedRows > 0 ? { success: true } : null;
+    } catch (error) {
+      logger.error(`Error in updateComment: ${error.message}`);
+      throw new databaseError(`Error in updateComment: ${error.message}`, error);
     } finally {
       if (conn) conn.release();
     }

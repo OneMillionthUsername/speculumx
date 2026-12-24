@@ -60,6 +60,31 @@
 /* The card or post that was just saved (redirect to /cards/manage#card-<id>, /blogpost/admin/drafts#post-<id>) */
 .admin-card:target, #drafts-list > .blog-post-card:target, #unpublished-list > .blog-post-card:target { border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: var(--shadow-2), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 
+/* Comment list (/comments/manage): date | name and post | text and actions */
+.admin-comments-tools { display: grid; gap: 12px; margin-bottom: 14px; }
+.admin-comments-tools p { margin: 0; }
+.admin-comment {
+    display: grid;
+    grid-template-columns: 6.5em minmax(0, 1fr) minmax(0, 2.4fr);
+    gap: 4px 20px;
+    align-items: start;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+}
+.admin-comment-date { color: var(--text-dim); font-size: 0.8125rem; line-height: 1.6; }
+.admin-comment-name { margin: 0; font-size: 1.0625rem; line-height: 1.3; overflow-wrap: anywhere; }
+.admin-comment-post { margin: 2px 0 0; font-size: 0.8125rem; overflow-wrap: anywhere; }
+.admin-comment-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.admin-comment-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; margin-top: 10px; }
+.admin-comment-actions > form { margin: 0; }
+.admin-comment-edit > summary { list-style: none; }
+.admin-comment-edit > summary::-webkit-details-marker { display: none; }
+.admin-comment-edit[open] { flex: 1 1 100%; }
+.admin-comment-edit[open] + form { display: none; } /* no delete button right below "Speichern" */
+.admin-comment-edit > form { margin-top: 12px; }
+.admin-comment:target { box-shadow: -6px 0 0 var(--surface-solid), -9px 0 0 var(--accent); }
+@media (max-width: 800px) { .admin-comment { grid-template-columns: minmax(0, 1fr); } }
+
 /* Card form: preview beside the choice of the image */
 .card-image-field { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
 .card-image-preview { width: 240px; height: 160px; border: 1px solid var(--line-strong); object-fit: cover; }

@@ -5,6 +5,9 @@ import { CommentControllerException } from '../models/customExceptions.js';
 import { normalizePublished } from '../utils/normalizers.js';
 import { getClientIp } from '../utils/requestUtils.js';
 import contactMailService from '../services/contactMailService.js';
+import { getSearchTerms, splitHighlight } from '../public/assets/js/shared/search.js';
+
+export const COMMENTS_PAGE_SIZE = 20;
 
 async function createCommentRecord(postId, body) {
   const commentData = {
@@ -107,6 +110,57 @@ async function buildValidatedComments(postId) {
   }
 
   return validComments;
+}
+
+/**
+ * One page of the admin list: comments of all posts, hidden ones included. A page beyond the end
+ * (e.g. after its last comment was deleted) becomes the last page.
+ */
+async function getCommentsAdmin({ query = '', sort = 'newest', page = 1 } = {}) {
+  const terms = getSearchTerms(query);
+  const total = await DatabaseService.getCommentsCountAdmin(terms);
+  const totalPages = Math.max(1, Math.ceil(total / COMMENTS_PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const comments = await DatabaseService.getCommentsPaginatedAdmin({
+    terms,
+    sort,
+    limit: COMMENTS_PAGE_SIZE,
+    offset: (currentPage - 1) * COMMENTS_PAGE_SIZE,
+  });
+  return {
+    comments: comments.map(comment => ({
+      ...comment,
+      usernameParts: splitHighlight(comment.username, terms),
+      textParts: splitHighlight(comment.text, terms),
+      postTitleParts: splitHighlight(comment.postTitle, terms),
+    })),
+    terms,
+    total,
+    currentPage,
+    totalPages,
+  };
+}
+
+async function updateCommentRecord(postId, commentId, body) {
+  // A form sends line breaks as CRLF, but the browser's maxlength counts them as one character
+  const { error, value } = Comment.validate({
+    postId,
+    username: String(body?.username ?? '').trim() || 'Anonym',
+    text: String(body?.text ?? '').replace(/\r\n/g, '\n').trim(),
+    created_at: new Date(),
+  });
+  if (error) {
+    throw new CommentControllerException(
+      'Validation failed: ' + error.details.map(d => d.message).join('; '),
+      { validationErrors: error.details },
+    );
+  }
+
+  const result = await DatabaseService.updateComment(commentId, postId, { username: value.username, text: value.text });
+  if (!result || !result.success) {
+    throw new CommentControllerException('Comment not found or update failed', { commentId, postId });
+  }
+  return result;
 }
 
 async function deleteCommentRecord(postId, commentId) {
@@ -224,5 +278,7 @@ export default {
   sendCommentNotification,
   fetchCommentsByPostId: buildValidatedComments,
   createCommentRecord,
+  getCommentsAdmin,
+  updateCommentRecord,
   deleteCommentRecord,
 };

@@ -3805,3 +3805,16 @@ a.tag:hover {
 .admin-card-body { min-width: 0; position: relative; z-index: 1; }
 @media (max-width: 520px) { .admin-card { grid-template-columns: minmax(0, 1fr); } }
 .admin-card:target, #drafts-list > .blog-post-card:target, #unpublished-list > .blog-post-card:target { outline: 2px solid var(--gold); outline-offset: -2px; }
+
+/* Comment list (/comments/manage) */
+.admin-comments-tools { display: grid; gap: 12px; margin-bottom: 1.25rem; }
+.admin-comment { display: grid; grid-template-columns: 7em minmax(0, 1fr) minmax(0, 2.4fr); gap: 4px 20px; padding: 1rem 0; border-top: 1px solid var(--line-hi); }
+.admin-comment-name { margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+.admin-comment-post { margin: 2px 0 0; overflow-wrap: anywhere; }
+.admin-comment-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.admin-comment-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; margin-top: 10px; }
+.admin-comment-edit > summary { list-style: none; }
+.admin-comment-edit[open] { flex: 1 1 100%; }
+.admin-comment-edit[open] + form { display: none; } /* no delete button right below "Speichern" */
+.admin-comment:target { outline: 2px solid var(--gold); outline-offset: 4px; }
+@media (max-width: 800px) { .admin-comment { grid-template-columns: minmax(0, 1fr); } }

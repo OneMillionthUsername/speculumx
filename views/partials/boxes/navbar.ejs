@@ -5,7 +5,7 @@
     const __assetVersion = (typeof assetVersion !== 'undefined') ? String(assetVersion || '') : '';
     const __path = (typeof currentPath === 'string' && currentPath) ? currentPath : '/';
     const __under = (prefix) => __path === prefix || __path.startsWith(prefix + '/');
-    const __inAdmin = __under('/admin') || __under('/createPost') || __under('/cards') || __under('/blogpost/admin') || __under('/blogpost/update');
+    const __inAdmin = __under('/admin') || __under('/createPost') || __under('/cards') || __under('/comments') || __under('/blogpost/admin') || __under('/blogpost/update');
     const __items = [
         // Posts, categories and tags all belong to the blog, which is the home page
         { href: '/', label: 'Blog', current: __path === '/', section: __under('/blogpost') && !__under('/blogpost/archive') && !__inAdmin },
