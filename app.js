@@ -300,6 +300,7 @@ app.get(/\.(js|css)$/, (req, res, next) => {
 app.use(createSidebarMiddleware(() => appStatus.isDatabaseReady()));
 app.use('/', legalRoutes);
 app.use('/', routes.sitemapRouter);
+app.use('/', routes.feedRouter);
 app.use(express.static(publicDirectoryPath, {
   setHeaders: (res, path) => {
     // Kein CSP für SEO-relevante Dateien, damit sie von Suchmaschinen gecrawlt werden können

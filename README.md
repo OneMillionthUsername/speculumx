@@ -23,6 +23,7 @@ Moderne Blog-Plattform auf Basis von Node.js, Express 5 und MariaDB mit SSR (EJS
 - Admin-Login über JWT (Cookie-basiert)
 - AI-Endpoint für Textgenerierung (`/api/ai/generate`, admin-geschützt)
 - Sitemap/Robots-Auslieferung
+- RSS-Feed unter `/feed.xml` mit den 20 neuesten Beiträgen im Volltext
 
 ## Design (Themes)
 
