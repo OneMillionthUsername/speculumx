@@ -64,6 +64,32 @@ describe('DatabaseService queries', () => {
     });
   });
 
+  describe('added categories', () => {
+    it('adds Internet and Technik only when they are missing', async () => {
+      mockQuery.mockReset();
+      mockQuery.mockResolvedValue({});
+
+      await expect(initializeDatabaseSchema()).resolves.toBe(true);
+
+      const inserts = mockQuery.mock.calls.filter(([sql]) => /INSERT INTO categories/.test(sql));
+      expect(inserts.map(([, params]) => params)).toEqual([
+        ['Internet', 'internet', 'internet', 'Internet'],
+        ['Technik', 'technik', 'technik', 'Technik'],
+      ]);
+      inserts.forEach(([sql]) => expect(sql).toMatch(/WHERE NOT EXISTS/));
+    });
+
+    it('still starts when the categories table does not exist', async () => {
+      mockQuery.mockReset();
+      mockQuery.mockImplementation(async (sql) => {
+        if (/categories/.test(sql)) throw new Error('Table categories does not exist');
+        return {};
+      });
+
+      await expect(initializeDatabaseSchema()).resolves.toBe(true);
+    });
+  });
+
   describe('reading layout of posts (posts.layout)', () => {
     const post = { title: 'Titel', slug: 'titel', content: '<p>x</p>', category_id: 1, layout: 'magazine' };
 
