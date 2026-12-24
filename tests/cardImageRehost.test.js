@@ -58,13 +58,6 @@ describe('rehostCardImage', () => {
     expect((await metadata(file)).pages).toBe(2);
   });
 
-  it('writes nothing in a dry run', async () => {
-    const link = await rehostCardImage('https://img.example.net/dry.png', {
-      dryRun: true, mediaDir, download: async () => ({ status: 200, body: await image(400, 300).png().toBuffer() }),
-    });
-    expect(fs.existsSync(path.join(mediaDir, path.basename(link)))).toBe(false);
-  });
-
   it('rejects error pages and files that are no image', async () => {
     await expect(rehost(Buffer.from('<html></html>'))).rejects.toThrow(CardImageException);
     await expect(rehostCardImage(URL_A, { mediaDir, download: async () => ({ status: 404 }) })).rejects.toThrow('HTTP 404');

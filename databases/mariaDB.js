@@ -11,6 +11,7 @@ import { convertBigInts, parseTags, createSlug } from '../utils/utils.js';
 //import queryBuilder from '../utils/queryBuilder.js';
 import { dbConfig } from '../config/dbConfig.js';
 import { IS_PRODUCTION } from '../config/config.js';
+import { motifLink } from '../public/assets/js/shared/cardMotifs.js';
 import logger from '../utils/logger.js';
 import { databaseError } from '../models/customExceptions.js';
 import { normalizePublished } from '../utils/normalizers.js';
@@ -314,6 +315,7 @@ export async function initializeDatabaseSchema() {
             subtitle VARCHAR(500) DEFAULT NULL,
             link VARCHAR(1000) NOT NULL,
             img_link VARCHAR(1000) NOT NULL,
+            img_original VARCHAR(1000) DEFAULT NULL,
             published BOOLEAN DEFAULT 1,
             auto_generated BOOLEAN NOT NULL DEFAULT 0,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -339,6 +341,22 @@ export async function initializeDatabaseSchema() {
       await conn.query('ALTER TABLE cards ADD COLUMN IF NOT EXISTS created_at DATETIME DEFAULT CURRENT_TIMESTAMP');
     } catch (error) {
       logger.error(`Could not add cards.created_at: ${error.message}`);
+    }
+    // Card images are drawn now (public/assets/js/shared/cardMotifs.js). The column keeps the address of a replaced
+    // external image. Only in the moment it is added, all cards with external images are switched over once; images
+    // the admin chooses later are never touched again.
+    try {
+      const known = await conn.query('SHOW COLUMNS FROM cards LIKE \'img_original\'');
+      if (Array.isArray(known) && known.length === 0) {
+        await conn.query('ALTER TABLE cards ADD COLUMN IF NOT EXISTS img_original VARCHAR(1000) DEFAULT NULL AFTER img_link');
+        const external = await conn.query('SELECT id, title, link FROM cards WHERE img_link LIKE \'http%\'');
+        for (const card of external) {
+          await conn.query('UPDATE cards SET img_original = img_link, img_link = ? WHERE id = ?', [motifLink(card), card.id]);
+        }
+        logger.info(`Cards: ${external.length} external images replaced by drawn ones`);
+      }
+    } catch (error) {
+      logger.error(`Could not add cards.img_original: ${error.message}`);
     }
 
     // Analytics/Views-Tabelle
@@ -1500,11 +1518,14 @@ export const DatabaseService = {
       }
       conn = await getDatabasePool().getConnection();
       const published = typeof cardData.published === 'boolean' ? (cardData.published ? 1 : 0) : 1;
+      // MariaDB assigns from left to right: img_original looks at the old img_link before it is replaced
       // A card that gets published is no longer an auto-generated draft, so hiding it again later
       // never makes it a candidate for the automatic deletion of old drafts
       const result = await conn.query(
-        'UPDATE cards SET title = ?, subtitle = ?, link = ?, img_link = ?, published = ?, auto_generated = IF(? = 1, 0, auto_generated) WHERE id = ?',
-        [cardData.title, cardData.subtitle ?? null, cardData.link, cardData.img_link, published, published, cardId],
+        `UPDATE cards SET title = ?, subtitle = ?, link = ?,
+          img_original = IF(img_link LIKE 'http%' AND img_link <> ?, img_link, img_original), img_link = ?,
+          published = ?, auto_generated = IF(? = 1, 0, auto_generated) WHERE id = ?`,
+        [cardData.title, cardData.subtitle ?? null, cardData.link, cardData.img_link, cardData.img_link, published, published, cardId],
       );
       if (result.affectedRows === 0) {
         throw new databaseError('No rows affected');

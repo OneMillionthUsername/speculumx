@@ -21,6 +21,7 @@ import logger, { loggerMiddleware } from './middleware/loggerMiddleware.js';
 import helmet from 'helmet';
 import * as config from './config/config.js';
 import { resolveTheme } from './config/themes.js';
+import { createAssetVersions } from './utils/assetVersions.js';
 import * as middleware from './middleware/securityMiddleware.js';
 import { requireDatabase } from './middleware/databaseMiddleware.js';
 import { globalLimiter } from './utils/limiters.js';
@@ -35,6 +36,7 @@ import { authenticateToken, requireAdmin } from './middleware/authMiddleware.js'
 import * as authService from './services/authService.js';
 import { isCelebrateError } from 'celebrate';
 import legalRoutes from './routes/legalRoutes.js';
+import cardImageRouter from './routes/cardImageRoutes.js';
 
 // App-Status Management
 class AppStatus extends EventEmitter {
@@ -119,19 +121,14 @@ logger.debug(`publicDirectoryPath: ${publicDirectoryPath}`);
 // 1. Express App erstellen
 const app = express();
 
-// Expose a stable asset version to templates for cache-busting client imports
-let __assetVersion = process.env.ASSET_VERSION || '';
-if (!__assetVersion) {
-  try {
-    const pkgJsonPath = join(__dirname, 'package.json');
-    const pkg = JSON.parse(readFileSync(pkgJsonPath, 'utf-8'));
-    if (pkg && pkg.version) __assetVersion = String(pkg.version);
-  } catch { /* ignore */ }
-}
-if (!__assetVersion) {
-  // Fallback: server start timestamp (changes on each deploy)
-  __assetVersion = String(Math.floor(Date.now() / 1000));
-}
+// Addresses for our scripts and stylesheets that change with their content (utils/assetVersions.js).
+// Read once at startup: the files belong to the image and never change while the app runs.
+let packageVersion = '';
+try {
+  packageVersion = String(JSON.parse(readFileSync(join(__dirname, 'package.json'), 'utf-8')).version || '');
+} catch { /* ignore */ }
+const assets = createAssetVersions(publicDirectoryPath, packageVersion);
+const __assetVersion = process.env.ASSET_VERSION || assets.version;
 // Active theme (fonts, stylesheets, navbar, backdrop). Resolved once; invalid env values fall back.
 const activeTheme = resolveTheme(config.BLOG_THEME, config.BLOG_BACKDROP);
 activeTheme.warnings.forEach(w => logger.warn(w));
@@ -140,6 +137,8 @@ logger.info(`Theme: ${activeTheme.id}${activeTheme.backdrop ? ` (backdrop: ${act
 // set the values for the views to use
 app.use((req, res, next) => {
   res.locals.assetVersion = __assetVersion;
+  res.locals.assetUrl = assets.url;
+  res.locals.assetImportMap = assets.importMap;
   res.locals.theme = activeTheme;
   res.locals.currentPath = req.path;
   res.locals.pageTitle = 'Sub specie aeternitatis'; //könnte ich für jede Page dann individuell setzen, aber das ist ein guter Default
@@ -254,6 +253,9 @@ app.use(express.urlencoded({
 // 5. Input-Sanitization (NACH json parsing!)
 app.use(middleware.createEscapeInputMiddleware(['content', 'description']));
 
+// Gezeichnete Card-Bilder: brauchen weder Datenbank noch Login und zählen wie statische Dateien nicht zum Limit
+app.use('/card-image', cardImageRouter);
+
 // 6. Rate Limiting (statische Dateien ausgenommen)
 // Nur path-basierte Prüfung – req.url.includes('.js') etc. wäre zu breit
 // und würde z.B. /api/attack.js vom Rate-Limiting ausnehmen.
@@ -292,6 +294,7 @@ app.get(/\.(js|css)$/, (req, res, next) => {
 app.use(createSidebarMiddleware(() => appStatus.isDatabaseReady()));
 app.use('/', legalRoutes);
 app.use('/', routes.sitemapRouter);
+app.use('/', routes.feedRouter);
 app.use(express.static(publicDirectoryPath, {
   setHeaders: (res, path) => {
     // Kein CSP für SEO-relevante Dateien, damit sie von Suchmaschinen gecrawlt werden können

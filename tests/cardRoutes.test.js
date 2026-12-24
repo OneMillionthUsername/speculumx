@@ -20,12 +20,16 @@ jest.unstable_mockModule('../middleware/authMiddleware.js', () => ({ authenticat
 jest.unstable_mockModule('../utils/logger.js', () => ({
   default: { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} },
 }));
+class CardDescriptionError extends Error {}
+const describeCard = jest.fn();
+jest.unstable_mockModule('../services/cardDescriptionService.js', () => ({ CardDescriptionError, describeCard }));
 
 const { default: cardRouter } = await import('../routes/cardRoutes.js');
 const request = (await import('supertest')).default;
 
 const app = express();
 app.use(express.urlencoded({ extended: false }));
+app.use(express.json());
 app.use('/cards', cardRouter);
 
 const { CardImageException } = await import('../models/customExceptions.js');
@@ -72,5 +76,54 @@ describe('card routes return to the card list', () => {
     cardController.getCardById.mockRejectedValue(new Error('Card not found'));
     const res = await request(app).get('/cards/99/edit').expect(303);
     expect(res.headers.location).toBe('/cards/manage');
+  });
+});
+
+describe('image of a submitted card', () => {
+  const own = '/assets/media/cards/up-1.webp';
+  const saved = async (fields, stored) => {
+    cardController.updateCard.mockReset().mockResolvedValue({ id: 5 });
+    cardController.getCardById.mockReset().mockResolvedValue(stored);
+    await request(app).post('/cards/5/update').type('form').send({ title: 'Google Gemma', link: 'https://example.org/a', ...fields }).expect(303);
+    return cardController.updateCard.mock.calls[0]?.[1].img_link;
+  };
+
+  it('is drawn, unless the admin chose an own one', async () => {
+    expect(await saved({ motif: 'auto', img_link: own })).toMatch(/^\/card-image\/roboter\//);
+    expect(await saved({ motif: 'buch', img_link: '' })).toMatch(/^\/card-image\/buch\//);
+    expect(await saved({ motif: 'own', img_link: own })).toBe(own);
+    expect(await saved({ motif: 'own', img_link: '' })).toMatch(/^\/card-image\/roboter\//);
+    expect(await saved({ img_link: own })).toBe(own);
+  });
+
+  it('can be the replaced external one again', async () => {
+    expect(await saved({ motif: 'original' }, { img_original: 'https://img.example.net/x.png' })).toBe('https://img.example.net/x.png');
+    expect(await saved({ motif: 'original' }, { img_original: null })).toMatch(/^\/card-image\//);
+  });
+});
+
+describe('suggested subtitle', () => {
+  const ask = (body) => request(app).post('/cards/describe').send(body);
+
+  it('returns the text for the link', async () => {
+    describeCard.mockResolvedValue({ subtitle: 'Text', model: 'm' });
+    const res = await ask({ title: '', link: 'https://example.org/a' }).expect(200);
+    expect(res.body).toEqual({ subtitle: 'Text' });
+  });
+
+  it('refuses anything but a web address', async () => {
+    describeCard.mockReset();
+    await ask({ link: 'file:///etc/passwd' }).expect(400);
+    await ask({}).expect(400);
+    expect(describeCard).not.toHaveBeenCalled();
+  });
+
+  it('shows page problems as they are, but no internals of the AI service', async () => {
+    describeCard.mockRejectedValueOnce(new CardDescriptionError('HTTP 403'));
+    expect((await ask({ link: 'https://example.org/a' }).expect(422)).body.error).toBe('HTTP 403');
+    describeCard.mockRejectedValueOnce(Object.assign(new Error('quota for key abc'), { status: 429 }));
+    expect((await ask({ link: 'https://example.org/a' }).expect(429)).body.error).toMatch(/Kontingent/);
+    describeCard.mockRejectedValueOnce(new Error('key abc'));
+    expect((await ask({ link: 'https://example.org/a' }).expect(502)).body.error).not.toContain('abc');
   });
 });

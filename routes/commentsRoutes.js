@@ -5,6 +5,7 @@ import { requireAdmin, authenticateToken } from '../middleware/authMiddleware.js
 import csrfProtection from '../utils/csrf.js';
 import { celebrate, Joi, Segments } from 'celebrate';
 import { getClientIp, getSafeRefererRedirect } from '../utils/requestUtils.js';
+import logger from '../utils/logger.js';
 
 /**
  * Routes for managing comments on posts.
@@ -58,7 +59,7 @@ commentsRouter.post('/:postId',
     const isTooFast = !isInvalidTimestamp && (now - formLoadedAt < minSubmitDelayMs);
 
     if (isInvalidTimestamp || isTooFast) {
-      console.warn('[COMMENT] Bot timing check triggered', {
+      logger.warn('[COMMENT] Bot timing check triggered', {
         ip,
         isInvalidTimestamp,
         elapsedMs: isInvalidTimestamp ? null : (now - formLoadedAt),

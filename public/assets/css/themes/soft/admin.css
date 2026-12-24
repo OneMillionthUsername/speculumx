@@ -60,6 +60,20 @@
 /* The card or post that was just saved (redirect to /cards/manage#card-<id>, /blogpost/admin/drafts#post-<id>) */
 .admin-card:target, #drafts-list > .blog-post-card:target, #unpublished-list > .blog-post-card:target { border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: var(--shadow-2), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 
+/* Card form: preview beside the choice of the image */
+.card-image-field { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+.card-image-preview { width: 240px; height: 160px; border: 1px solid var(--line-strong); object-fit: cover; }
+.card-image-choice { flex: 1 1 260px; }
+.card-image-own { margin-top: 12px; }
+.card-image-own > label { margin-top: 8px; }
+.card-image-own[hidden] { display: none; }
+
+/* Card form: suggested subtitle */
+.card-subtitle { min-height: 6.5rem; }
+.card-describe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.card-describe > .form-text { flex: 1 1 100%; margin-top: 0; }
+.card-describe[hidden], .card-describe > [hidden] { display: none; }
+
 /* ── Editor page ── */
 .create-page-container { max-width: 1160px; margin: 0 auto; padding: 0 var(--gutter); }
 .create-form-section {

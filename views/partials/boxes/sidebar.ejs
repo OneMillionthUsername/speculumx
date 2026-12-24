@@ -19,8 +19,8 @@
         <div class="find-cards">
             <% sidebar.cards.forEach(function(card) { %>
             <%
-                // Uploaded images have a -344 and a -688 variant; external ones are used as they are
-                const __local = card.img_link && !card.img_link.startsWith('http');
+                // Image files have a -344 and a -688 variant; drawn (/card-image/…) and external ones are used as they are
+                const __local = /^\/.*\.\w+$/.test(card.img_link || '');
                 const __base = __local ? card.img_link.replace(/\.[^./]+$/, '') : null;
             %>
             <a class="find-card" href="<%= card.link %>" target="_blank" rel="noopener noreferrer">

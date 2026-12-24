@@ -8,6 +8,7 @@
  */
 
 //server.js
+import './utils/maskConsoleIps.js'; // must stay first: masks IP addresses in all console output
 import http from 'http';
 import * as config from './config/config.js';
 import app, { waitForApp, getAppStatus } from './app.js';

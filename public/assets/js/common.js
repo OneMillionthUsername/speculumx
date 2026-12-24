@@ -525,9 +525,9 @@ function scrollToTop() {
   window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
 }
 
-// Push the menu above the footer when the footer becomes visible
+// Push the menu above the footer when the footer becomes visible, unless the footer has room for it
 function keepAboveFooter(floatingMenu) {
-  const footer = document.querySelector('.site-footer');
+  const footer = document.querySelector('.site-footer:not([data-holds-menu])');
   if (footer) {
     const observer = new IntersectionObserver((entries) => {
       const visibleHeight = entries[0].intersectionRect.height;

@@ -12,6 +12,8 @@
         backdrop: null,
     };
     const __ver = typeof assetVersion !== 'undefined' ? assetVersion : '';
+    // An address that changes with the content of the file (utils/assetVersions.js)
+    const __asset = typeof assetUrl === 'function' ? assetUrl : (address) => address + '?v=' + __ver;
 -%>
 <!DOCTYPE html>
 <html lang="de" data-theme="<%= __theme.id %>"<% if (__theme.backdrop) { %> data-backdrop="<%= __theme.backdrop %>"<% } %>>
@@ -54,18 +56,23 @@
     </noscript>
     <% } %>
 
+    <%# Before the first module: gives the files that modules import from each other their versioned address %>
+    <% if (typeof assetImportMap !== 'undefined' && assetImportMap) { %>
+    <script type="importmap"<% if (typeof nonce !== 'undefined') { %> nonce="<%= String(nonce) %>"<% } %>><%- assetImportMap %></script>
+    <% } %>
+
     <%# TinyMCE CSS nur wenn nötig (und vom Theme gewünscht) %>
     <% if (__theme.tinymceContentCss && typeof useTinyMce !== 'undefined' && useTinyMce) { %>
-    <link rel="stylesheet" href="/assets/css/tinymce-content.css">
+    <link rel="stylesheet" href="<%= __asset('/assets/css/tinymce-content.css') %>">
     <% } %>
     <%# Prism.js Syntax-Highlighting CSS nur wenn nötig (Themes ohne eigene Datei bringen Token-Farben selbst mit) %>
     <% if (__theme.prismStylesheet && typeof usePrism !== 'undefined' && usePrism) { %>
-    <link rel="stylesheet" href="<%= __theme.prismStylesheet %>?v=<%= __ver %>">
+    <link rel="stylesheet" href="<%= __asset(__theme.prismStylesheet) %>">
     <% } %>
 
     <%# Stylesheets des aktiven Themes %>
     <% __theme.stylesheets.forEach(function(href) { %>
-    <link rel="stylesheet" href="<%= href %>?v=<%= __ver %>">
+    <link rel="stylesheet" href="<%= __asset(href) %>">
     <% }); %>
 
     <title><%= typeof pageTitle !== 'undefined' ? pageTitle : 'Sub specie aeternitatis' %></title>
@@ -77,6 +84,8 @@
     <% if (typeof metaRobots !== 'undefined' && metaRobots) { %>
     <meta name="robots" content="<%= metaRobots %>">
     <% } %>
+
+    <link rel="alternate" type="application/rss+xml" title="Sub specie aeternitatis" href="/feed.xml">
 
     <% if (typeof extraHead !== 'undefined' && extraHead) { %>
     <%- extraHead %>
@@ -106,6 +115,7 @@
                 <a href="/about">Kontakt</a> <span aria-hidden="true">&nbsp;|&nbsp;</span>
                 <a href="/posts">Blogposts</a> <span aria-hidden="true">&nbsp;|&nbsp;</span>
                 <a href="/blogpost/archive">Archiv</a> <span aria-hidden="true">&nbsp;|&nbsp;</span>
+                <a href="/feed.xml">RSS</a> <span aria-hidden="true">&nbsp;|&nbsp;</span>
                 <a href="/impressum">Impressum</a> <span aria-hidden="true">&nbsp;|&nbsp;</span>
                 <a href="/datenschutz">Datenschutz</a>
             </nav>
@@ -117,9 +127,9 @@
     <script src="/vendor/dompurify.min.js"></script>
 
 
-    <script src="/assets/js/page-initializers.js" type="module"></script>
+    <script src="<%= __asset('/assets/js/page-initializers.js') %>" type="module"></script>
     <% __theme.scripts.forEach(function(src) { %>
-    <script src="<%= src %>?v=<%= __ver %>" type="module"></script>
+    <script src="<%= __asset(src) %>" type="module"></script>
     <% }); %>
 
     <% if (typeof script !== 'undefined' && script) { %>

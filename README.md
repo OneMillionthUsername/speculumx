@@ -18,10 +18,12 @@ Moderne Blog-Plattform auf Basis von Node.js, Express 5 und MariaDB mit SSR (EJS
 - Wählbare Themes (`boxes`, `soft`, `radical`)
 - Karten-/Info-Elemente (Cards) inkl. API und SSR-Routen
 - Wöchentlich automatisch erzeugte Card-Entwürfe aus Hacker News und RSS-Feeds (siehe unten)
+- Untertitel einer Card per Knopf vorschlagen lassen („Mit KI beschreiben“ im Card-Formular): Der Server liest die verlinkte Seite, Gemini (nur kostenlose Modelle) fasst sie zusammen; gespeichert wird erst mit der Card
 - Medien-Upload mit Multer + Dateityp-Prüfung
 - Admin-Login über JWT (Cookie-basiert)
 - AI-Endpoint für Textgenerierung (`/api/ai/generate`, admin-geschützt)
 - Sitemap/Robots-Auslieferung
+- RSS-Feed unter `/feed.xml` mit den 20 neuesten Beiträgen im Volltext
 
 ## Design (Themes)
 
@@ -67,7 +69,7 @@ Ungültige Werte fallen auf den Standard zurück und werden beim Start im Log ge
 
 - Übersicht: `/cards/manage` zeigt jedes Bild im gleichen festen Rahmen (172 × 155 px, zugeschnitten), unabhängig vom Seitenverhältnis der Quelle.
 - Aufräumen: Automatisch erzeugte Cards, die nach 30 Tagen (`CARD_DIGEST_DRAFT_TTL_DAYS`) noch unveröffentlicht sind, werden samt Bilddateien gelöscht. Veröffentlichte und von Hand angelegte Cards bleiben immer erhalten.
-- Bild: ein Bild mit maschinenlesbar belegter freier Lizenz (CC0/Public Domain, lokal gespeichert), sonst eine KI-Illustration, sonst das Standardbild `public/assets/img/card-default.webp`.
+- Bild: ein Bild mit maschinenlesbar belegter freier Lizenz (CC0/Public Domain, lokal gespeichert), sonst eine KI-Illustration, sonst ein gezeichnetes Pixelbild passend zum Titel (`public/assets/js/shared/cardMotifs.js`).
 - Aufruf: `node scripts/weekly-cards.mjs [--dry-run | --check-sources | --test-image] [--limit n] [--days n]`; in Entwicklung auch als `npm run cards:weekly:dry`, `cards:check-sources`, `cards:test-image`.
 - Einrichtung auf dem Server (Zeitplan, Variablen, Prüfung): `docs/weekly-cards-server-setup.md`.
 
@@ -208,6 +210,7 @@ Wichtige Variablen (siehe `.env.example`):
 - `LOG_LEVEL`, optional `LOG_DIR` (z. B. `/app/logs` im Container)
 - `LOG_MODES` (CSV: `error,application,debug,auth,access`), optional `LOG_ACCESS_ENABLED`, `LOG_AUTH_ENABLED`
 - Access-Logs in der App sind standardmäßig deaktiviert (Nginx übernimmt); nur bei Bedarf mit `LOG_ACCESS_ENABLED=true` aktivieren
+- IP-Adressen stehen nur in den Dateien unter `LOG_DIR`. In der Konsole (und damit im Docker-Log) erscheint stattdessen `[IP]`
 - optional für Syslog-kompatible Auth-Audits: `SYSLOG_APP_NAME`, `SYSLOG_HOSTNAME`
 - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`
 - `JWT_SECRET`
