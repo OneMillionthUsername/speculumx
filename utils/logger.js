@@ -4,6 +4,10 @@
  * Writes logs into per-purpose files under `logs/` and also prints to
  * the console. Provides `error`, `warn`, `info`, `debug`, `access` and
  * `auth` helpers and performs daily rotation of files.
+ *
+ * The files contain IP addresses. A cron job on the server deletes them after 14
+ * days and finds them by folder and name (`logs/<type>-YYYY-MM-DD.log`), so keep
+ * both. The process output is masked separately (maskConsoleIps.js).
  */
 
 import { createWriteStream, existsSync, mkdirSync, accessSync, constants } from 'fs';
