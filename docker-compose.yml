@@ -16,6 +16,14 @@ services:
       target: ${DOCKER_TARGET:-release}
     container_name: speculumx_app
     restart: always
+    # Die Ausgabe der App enthält IP-Adressen (Anmeldungen, Fehler) und wuchs bisher unbegrenzt.
+    # Docker kann nur nach Größe begrenzen, nicht nach Alter: höchstens 3 Dateien zu je 5 MB,
+    # die älteste wird gelöscht. Die Datenschutzerklärung beschreibt genau das (views/datenschutz.ejs).
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
     environment:
       - NODE_ENV=${NODE_ENV:-development}
       - PORT=3000
