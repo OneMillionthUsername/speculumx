@@ -168,7 +168,7 @@ export function getTinyMCEConfig() {
     // Image settings
     paste_data_images: true,
     automatic_uploads: true,
-    images_file_types: 'jpg,jpeg,png,gif,webp',
+    images_file_types: 'jpg,jpeg,png,gif,webp,avif',
     image_dimensions: false,
     // Captions: the image dialog offers "Bildunterschrift", which wraps the image in <figure class="image">.
     // No image_class_list: the dialog would overwrite the layout classes (align-left, pc-size-s, …) on saving.

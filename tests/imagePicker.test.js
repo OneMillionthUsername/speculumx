@@ -40,7 +40,7 @@ describe('image upload button of the editor', () => {
     button.onAction();
     expect(click).toHaveBeenCalledTimes(1);
     expect(input().multiple).toBe(true);
-    expect(input().accept).toBe('.jpg,.jpeg,.jfif,.png,.webp');
+    expect(input().accept).toBe('.jpg,.jpeg,.jfif,.png,.webp,.gif,.avif');
   });
 
   it('inserts the images in the chosen order and names the one that failed', async () => {

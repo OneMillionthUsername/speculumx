@@ -5,7 +5,7 @@ import { showNotification } from '../../common.js';
 import { uploadImageMultipart } from './upload.js';
 
 // The formats the server accepts (middleware/uploadMiddleware.js)
-const ACCEPT = '.jpg,.jpeg,.jfif,.png,.webp';
+const ACCEPT = '.jpg,.jpeg,.jfif,.png,.webp,.gif,.avif';
 
 /**
  * Open the system's file dialog. Must be called directly from a click, otherwise the browser blocks it.
