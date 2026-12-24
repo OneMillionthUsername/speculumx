@@ -204,3 +204,9 @@
 .card-image-own { margin-top: 12px; }
 .card-image-own > label { margin-top: 8px; }
 .card-image-own[hidden] { display: none; }
+
+/* Card form: suggested subtitle */
+.card-subtitle { min-height: 6.5rem; }
+.card-describe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.card-describe > .form-text { flex: 1 1 100%; margin-top: 0; }
+.card-describe[hidden], .card-describe > [hidden] { display: none; }

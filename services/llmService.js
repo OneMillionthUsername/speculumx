@@ -5,7 +5,7 @@ import { DEFAULT_GEMINI_MODEL, FALLBACK_GEMINI_MODELS } from '../config/aiModels
 import { describeError, isRetryableGeminiError } from '../utils/llmErrors.js';
 
 /**
- * Text generation for jobs that run outside a request (weekly card digest).
+ * Text generation for the cards: the weekly digest and the suggested subtitle in the admin form.
  *
  * Primary: Anthropic Claude, only when ANTHROPIC_API_KEY is set (optional, paid).
  * Fallback: Google Gemini on the free tier (config/aiModels.js) - this is what production uses.
@@ -46,7 +46,7 @@ function loadGemini() {
 }
 
 /**
- * @param {Object} [deps] - Clients and model lists, overridable for tests.
+ * @param {Object} [deps] - Clients and model lists, overridable for tests. `anthropic: false` leaves Claude out.
  * @returns {{generateText: Function}}
  */
 export function createLlmService(deps = {}) {
@@ -55,7 +55,7 @@ export function createLlmService(deps = {}) {
   const claudeModels = deps.claudeModels ?? CLAUDE_MODELS;
   const geminiModels = deps.geminiModels ?? [DEFAULT_GEMINI_MODEL, ...FALLBACK_GEMINI_MODELS];
 
-  async function viaClaude(system, prompt) {
+  async function viaClaude(system, prompt, label) {
     let lastError;
     for (const model of claudeModels) {
       const started = Date.now();
@@ -71,17 +71,17 @@ export function createLlmService(deps = {}) {
         // Thinking blocks come first, the answer is the text block
         const text = (message.content || []).filter(block => block.type === 'text').map(block => block.text).join('');
         if (!text) throw new Error(`Claude returned no text (${message.stop_reason})`);
-        logger.info(`Card digest: Claude model ${model} answered in ${secondsSince(started)} s`);
+        logger.info(`${label}: Claude model ${model} answered in ${secondsSince(started)} s`);
         return { text, model };
       } catch (error) {
         lastError = error;
-        logger.warn(`Card digest: Claude model ${model} failed after ${secondsSince(started)} s: ${describeError(error)}`);
+        logger.warn(`${label}: Claude model ${model} failed after ${secondsSince(started)} s: ${describeError(error)}`);
       }
     }
     throw lastError;
   }
 
-  async function viaGemini(system, prompt, { timeoutMs, thinkingLevel }) {
+  async function viaGemini(system, prompt, { timeoutMs, thinkingLevel, label }) {
     let lastError;
     for (let i = 0; i < geminiModels.length; i++) {
       const model = geminiModels[i];
@@ -103,7 +103,7 @@ export function createLlmService(deps = {}) {
         }
         // Thinking tokens next to the duration tell a long thinking phase apart from a long queue
         const usage = response.usageMetadata || {};
-        logger.info(`Card digest: Gemini model ${model} answered in ${secondsSince(started)} s `
+        logger.info(`${label}: Gemini model ${model} answered in ${secondsSince(started)} s `
           + `(prompt ${usage.promptTokenCount ?? '?'}, thinking ${usage.thoughtsTokenCount ?? 0}, `
           + `output ${usage.candidatesTokenCount ?? '?'} tokens)`);
         return { text: response.text, model };
@@ -113,7 +113,7 @@ export function createLlmService(deps = {}) {
           ? Object.assign(new Error(`Gemini model ${model} timed out after ${timeoutMs / 1000} s`, { cause: caught }), { name: 'TimeoutError' })
           : caught;
         lastError = error;
-        logger.warn(`Card digest: Gemini model ${model} failed after ${secondsSince(started)} s: ${describeError(error)}`);
+        logger.warn(`${label}: Gemini model ${model} failed after ${secondsSince(started)} s: ${describeError(error)}`);
         if (!isRetryableGeminiError(error) || i === geminiModels.length - 1) throw error;
       }
     }
@@ -128,11 +128,13 @@ export function createLlmService(deps = {}) {
    *   0 = no own limit (Node still gives up after 300 s without response headers).
    * @param {string|null} [request.thinkingLevel] - Gemini thinking level (MINIMAL/LOW/MEDIUM/HIGH),
    *   null = the model's default.
+   * @param {string} [request.label] - Start of the log lines.
    * @returns {Promise<{text: string, model: string}>}
    * @throws {Error} When no provider is configured or all of them failed.
    */
   async function generateText({
     system, prompt, timeoutMs = DEFAULT_GEMINI_TIMEOUT_MS, thinkingLevel = DEFAULT_GEMINI_THINKING_LEVEL,
+    label = 'Card digest',
   }) {
     anthropic ??= await loadAnthropic();
     gemini ??= loadGemini();
@@ -140,13 +142,13 @@ export function createLlmService(deps = {}) {
 
     if (anthropic) {
       try {
-        return await viaClaude(system, prompt);
+        return await viaClaude(system, prompt, label);
       } catch (error) {
         if (!gemini) throw error;
-        logger.warn(`Card digest: Claude failed, falling back to Gemini: ${describeError(error)}`);
+        logger.warn(`${label}: Claude failed, falling back to Gemini: ${describeError(error)}`);
       }
     }
-    return viaGemini(system, prompt, { timeoutMs, thinkingLevel });
+    return viaGemini(system, prompt, { timeoutMs, thinkingLevel, label });
   }
 
   return { generateText };

@@ -5,6 +5,7 @@ import { BLOG_TOPICS, CARD_DIGEST, FEEDS } from '../config/cardDigest.js';
 import { canonicalKey, collectCandidates, capCandidates, toPlainText, truncate } from './newsSourceService.js';
 import { removeCardImageFiles, resolveCardImage } from './cardImageService.js';
 import defaultLlm from './llmService.js';
+import { extractJson } from '../utils/llmJson.js';
 import { motifLink } from '../public/assets/js/shared/cardMotifs.js';
 
 /**
@@ -73,18 +74,6 @@ const picksSchema = Joi.object({
     topic: Joi.string().allow('').optional(),
   }).unknown(true)).required(),
 }).unknown(true);
-
-function extractJson(text) {
-  const cleaned = String(text).replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '').trim();
-  try {
-    return JSON.parse(cleaned);
-  } catch {
-    const start = cleaned.indexOf('{');
-    const end = cleaned.lastIndexOf('}');
-    if (start === -1 || end <= start) throw new Error('LLM answer contains no JSON');
-    return JSON.parse(cleaned.slice(start, end + 1));
-  }
-}
 
 /**
  * Validates the LLM answer. Ids that do not exist or repeat are dropped, so the model can only

@@ -24,7 +24,12 @@
                         </div>
                         <div class="form-group">
                             <label for="subtitle">Untertitel</label>
-                            <input class="form-control" id="subtitle" name="subtitle" maxlength="500" value="<%= isEdit && card.subtitle ? card.subtitle : '' %>">
+                            <textarea class="form-control card-subtitle" id="subtitle" name="subtitle" maxlength="500" rows="4"><%= isEdit && card.subtitle ? card.subtitle : '' %></textarea>
+                            <div id="card-describe" class="card-describe" hidden>
+                                <button type="button" id="card-describe-btn" class="btn btn-sm btn-outline-primary ai-btn">✨ Mit KI beschreiben</button>
+                                <button type="button" id="card-describe-undo" class="btn btn-sm btn-outline-secondary" hidden>Vorherigen Text zurückholen</button>
+                                <small id="card-describe-status" class="form-text" role="status">Liest die verlinkte Seite und schlägt einen Untertitel vor.</small>
+                            </div>
                         </div>
                         <div class="form-group">
                             <label for="link">Link</label>

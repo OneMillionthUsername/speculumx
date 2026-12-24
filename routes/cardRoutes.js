@@ -8,6 +8,8 @@ import logger from '../utils/logger.js';
 import { applySsrNoCache, getSsrAdmin } from '../utils/utils.js';
 import { imageUpload } from '../middleware/uploadMiddleware.js';
 import { saveCardImage } from '../services/cardImageService.js';
+import { CardDescriptionError, describeCard } from '../services/cardDescriptionService.js';
+import { describeError } from '../utils/llmErrors.js';
 import { MOTIFS, motifLink, motifOf } from '../public/assets/js/shared/cardMotifs.js';
 
 /**
@@ -47,6 +49,11 @@ const cardFormSchema = Joi.object({
   img_link: imgLinkSchema.allow('', null),
   published: Joi.any().optional(),
 }).options({ allowUnknown: true }); // allowUnknown, da wir evtl. zusätzliche Felder wie _csrf haben
+
+const describeSchema = Joi.object({
+  title: Joi.string().max(255).allow(''),
+  link: Joi.string().trim().uri({ scheme: ['http', 'https'] }).max(1000).required(),
+}).options({ stripUnknown: true });
 
 // GET /cards/manage - Alle Cards verwalten (Admin only)
 cardRouter.get('/manage',
@@ -123,6 +130,27 @@ cardRouter.post('/image',
     } catch (error) {
       logger.error(`Error storing a card image: ${error.message}`);
       return res.status(400).json({ error: error.message });
+    }
+  },
+);
+
+// POST /cards/describe - Suggest a subtitle from the linked page; stores nothing (Admin only)
+cardRouter.post('/describe',
+  strictLimiter,
+  csrfProtection,
+  authenticateToken,
+  requireAdmin,
+  async (req, res) => {
+    const { error, value } = describeSchema.validate(req.body ?? {});
+    if (error) return res.status(400).json({ error: 'Bitte zuerst einen gültigen Link eintragen (https://…).' });
+    try {
+      const { subtitle } = await describeCard(value);
+      return res.json({ subtitle });
+    } catch (err) {
+      logger.warn(`Card description failed for ${value.link}: ${describeError(err)}`);
+      if (err instanceof CardDescriptionError) return res.status(422).json({ error: err.message });
+      if (err.status === 429) return res.status(429).json({ error: 'Das kostenlose Gemini-Kontingent ist gerade aufgebraucht. Bitte später erneut versuchen.' });
+      return res.status(502).json({ error: 'Gemini antwortet gerade nicht. Bitte später erneut versuchen.' });
     }
   },
 );

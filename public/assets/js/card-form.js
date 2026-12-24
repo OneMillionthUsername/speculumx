@@ -1,10 +1,51 @@
-// Form of a card (views/cardCreate.ejs): shows the image while typing and uploads an own one.
+// Form of a card (views/cardCreate.ejs): shows the image while typing, uploads an own one and lets
+// the server suggest a subtitle.
 // Without this script the form still works: the server draws the image or takes the address.
 
 import { makeApiRequest } from './api.js';
 import { drawMotif, motifLink } from './shared/cardMotifs.js';
 
 const field = (id) => document.getElementById(id);
+
+// Suggests the subtitle from the linked page. Only fills the field: saving stays with the admin.
+function initializeDescribe() {
+  const [title, link, subtitle, box, button, undo, status] = ['title', 'link', 'subtitle', 'card-describe', 'card-describe-btn', 'card-describe-undo', 'card-describe-status'].map(field);
+  let previous = '';
+
+  button.addEventListener('click', async () => {
+    if (!link.value.trim()) {
+      status.textContent = 'Bitte zuerst den Link eintragen.';
+      link.focus();
+      return;
+    }
+    button.disabled = true;
+    status.textContent = 'Die Seite wird gelesen, das kann einige Sekunden dauern …';
+    try {
+      const result = await makeApiRequest('/cards/describe', {
+        method: 'POST',
+        body: JSON.stringify({ title: title.value.trim(), link: link.value.trim() }),
+      });
+      if (!result.success || !result.data?.subtitle) throw new Error(result.error || 'Keine Antwort erhalten.');
+      previous = subtitle.value;
+      subtitle.value = result.data.subtitle;
+      undo.hidden = !previous.trim();
+      status.textContent = 'Vorschlag eingefügt. Bitte prüfen und dann die Card speichern.';
+    } catch (error) {
+      status.textContent = `Kein Vorschlag: ${error.message}`;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  undo.addEventListener('click', () => {
+    subtitle.value = previous;
+    undo.hidden = true;
+    status.textContent = 'Der vorherige Text ist wieder da.';
+    subtitle.focus();
+  });
+
+  box.hidden = false;
+}
 
 export function initializeCardForm() {
   const form = field('card-form');
@@ -41,4 +82,5 @@ export function initializeCardForm() {
   form.addEventListener('input', show);
   form.addEventListener('change', show);
   show();
+  initializeDescribe();
 }
