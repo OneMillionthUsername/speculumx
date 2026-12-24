@@ -306,13 +306,17 @@ export function setupDesign(editor) {
     editor.serializer.addNodeFilter('details', (nodes) => nodes.forEach(node => node.attr('open', null)));
   });
 
-  const tiny = typeof window !== 'undefined' ? window.tinymce : null;
-  if (tiny && typeof tiny.addI18n === 'function') {
-    tiny.addI18n('de', {
-      'Accordion summary...': 'Exkurs',
-      'Accordion body...': 'Hier steht der Exkurs. Leser klappen ihn mit einem Klick auf.',
-      'Insert accordion': 'Exkurs (aufklappbar) einfügen',
-      'Accordion': 'Exkurs',
-    });
-  }
+  // Only once langs/de.js is loaded: TinyMCE skips that file when 'de' already has entries, which left the
+  // whole editor in English
+  editor.on('ScriptsLoaded', () => {
+    const tiny = typeof window !== 'undefined' ? window.tinymce : null;
+    if (tiny && typeof tiny.addI18n === 'function') {
+      tiny.addI18n('de', {
+        'Accordion summary...': 'Exkurs',
+        'Accordion body...': 'Hier steht der Exkurs. Leser klappen ihn mit einem Klick auf.',
+        'Insert accordion': 'Exkurs (aufklappbar) einfügen',
+        'Accordion': 'Exkurs',
+      });
+    }
+  });
 }
