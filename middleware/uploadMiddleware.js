@@ -15,10 +15,12 @@ const imageFilter = (_req, file, cb) => {
     'image/jpg',
     'image/png',
     'image/webp',
+    'image/gif',
+    'image/avif',
   ];
 
   // .jfif: the name Windows often gives to JPEGs saved from the browser
-  const allowedExtensions = ['.jpg', '.jpeg', '.jfif', '.png', '.webp'];
+  const allowedExtensions = ['.jpg', '.jpeg', '.jfif', '.png', '.webp', '.gif', '.avif'];
   const fileExt = path.extname(file.originalname).toLowerCase();
 
   if (allowedMimes.includes(file.mimetype) && allowedExtensions.includes(fileExt)) {
@@ -29,7 +31,7 @@ const imageFilter = (_req, file, cb) => {
       mimetype: file.mimetype,
       extension: fileExt,
     });
-    cb(new Error('Only image files are allowed (jpg, jpeg, png, webp)'), false);
+    cb(new Error('Only image files are allowed (jpg, jpeg, png, webp, gif, avif)'), false);
   }
 };
 

@@ -6,9 +6,9 @@ import { authenticateToken, requireAdmin } from '../middleware/authMiddleware.js
 import { strictLimiter } from '../utils/limiters.js';
 import { validateMediaUpload } from '../middleware/validationMiddleware.js';
 import csrfProtection from '../utils/csrf.js';
-import sharp from 'sharp';
 import path from 'path';
 import { sanitizeFilename } from '../utils/utils.js';
+import { optimizeUploadImage, UploadImageError } from '../utils/uploadImage.js';
 import { storeNumberedImage } from '../utils/mediaStorage.js';
 import { getDatabasePool } from '../databases/mariaDB.js';
 
@@ -29,7 +29,11 @@ uploadRouter.post('/image',
   csrfProtection,
   authenticateToken,
   requireAdmin,
-  imageUpload.single('image'),
+  (req, res, next) => imageUpload.single('image')(req, res, (error) => {
+    if (!error) return next();
+    const message = error.code === 'LIMIT_FILE_SIZE' ? 'Bild zu groß. Maximum: 25MB' : error.message;
+    return res.status(400).json({ success: false, error: message });
+  }),
   validateMediaUpload,
   async (req, res) => {
     try {
@@ -73,16 +77,8 @@ uploadRouter.post('/image',
         prefix = (safeOriginal.replace(path.extname(safeOriginal), '') || 'image');
       }
 
-      // Server-side optimization for LCP: rotate via EXIF, resize, encode to WebP
-      const maxWidth = 1600;
-      const webpQuality = 80;
-
-      const transformer = sharp(req.file.buffer, { failOn: 'none' })
-        .rotate()
-        .resize({ width: maxWidth, withoutEnlargement: true })
-        .webp({ quality: webpQuality });
-
-      const { data, info } = await transformer.toBuffer({ resolveWithObject: true });
+      // Server-side optimization for LCP
+      const { data, width, height } = await optimizeUploadImage(req.file.buffer);
       const outFile = await storeNumberedImage(mediaDir, prefix, data);
 
       const publicUrl = `/assets/media/${yyyy}/${mm}/${encodeURIComponent(outFile)}`;
@@ -114,11 +110,14 @@ uploadRouter.post('/image',
           originalName,
           upload_path: publicUrl,
           mimeType: 'image/webp',
-          width: info.width,
-          height: info.height,
+          width,
+          height,
         },
       });
     } catch (error) {
+      if (error instanceof UploadImageError) {
+        return res.status(400).json({ success: false, error: error.message });
+      }
       console.error('Upload error:', error);
       res.status(500).json({ 
         success: false, 

@@ -66,7 +66,7 @@ function validateSlug(req, res, next) {
   }
   next();
 }
-async function validateMediaFile(file, allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']) {
+async function validateMediaFile(file, allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif', 'image/avif']) {
   if (!file) {
     return { valid: false, error: 'No file uploaded.' };
   }
