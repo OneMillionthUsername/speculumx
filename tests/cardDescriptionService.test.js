@@ -57,7 +57,7 @@ describe('describeCard', () => {
   });
 
   it('reports a page the model found empty', async () => {
-    await expect(describeCard({ link }, { fetchPage: page(), llm: llm('{"subtitle":""}') })).rejects.toBeInstanceOf(CardDescriptionError);
+    await expect(describeCard({ link }, { fetchPage: page(), llm: llm('{"subtitle":""}') })).rejects.toThrow(/zu wenig/);
   });
 
   it('uses Gemini only, even when a Claude key is configured', async () => {
