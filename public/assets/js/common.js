@@ -481,6 +481,8 @@ function createFloatingMenu() {
   menuOptions.appendChild(scrollTopBtn);
   // Themes with a dark mode (views/layout.ejs sets data-scheme) get the switch, handled by themes/boxes/scheme.js
   if (document.documentElement.dataset.scheme) menuOptions.appendChild(createSchemeButton());
+  // Karl Klammer as a chatbot, for readers who may use him (views/layout.ejs); handled by themes/boxes/clippy.js
+  if ('clippy' in document.documentElement.dataset) menuOptions.appendChild(createClippyButton());
   // The login is in the footer of some themes
   if (!document.querySelector('.site-footer[data-login]')) menuOptions.appendChild(adminBtn);
     
@@ -517,6 +519,17 @@ function createSchemeButton() {
   button.dataset.tooltip = 'Hell / Dunkel';
   button.setAttribute('aria-label', 'Zwischen hellem und dunklem Design wechseln');
   button.innerHTML = `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path class="sheet" d="${GHOST_SHEET}"/><path d="${GHOST_INK}"/></svg>`;
+  return button;
+}
+
+function createClippyButton() {
+  const button = document.createElement('button');
+  button.className = 'menu-option clippy-btn';
+  button.dataset.action = 'open-clippy';
+  button.dataset.tooltip = 'Karl fragen';
+  button.setAttribute('aria-label', 'Karl Klammer etwas fragen');
+  // A balloon with three dots on a 12 x 12 grid
+  button.innerHTML = '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path class="sheet" d="M1 2h10v6h-10zM7 8h2v1h-2zM8 9h1v1h-1z"/><path d="M1 1h10v1h-10zM0 2h1v6h-1zM11 2h1v6h-1zM1 8h6v1h-6zM9 8h2v1h-2zM7 9h1v1h-1zM9 9h1v2h-1zM8 10h1v1h-1zM3 5h1v1h-1zM5.5 5h1v1h-1zM8 5h1v1h-1z"/></svg>';
   return button;
 }
 

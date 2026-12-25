@@ -146,6 +146,17 @@ const contactLimiter = rateLimit({
   })),
 });
 
+// Every question to Karl Klammer is a request to Gemini
+const clippyLimiter = rateLimit({
+  ...baseLimiterConfig,
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  skip: isWhitelisted,
+  handler: makeHandler('clippyLimiter', (req, res) => res.status(429).json({
+    error: 'So viele Fragen auf einmal! Gib mir eine Viertelstunde, um mich wieder geradezubiegen.',
+  })),
+});
+
 export {
   strictLimiter,
   globalLimiter,
@@ -153,5 +164,6 @@ export {
   commentLimiter,
   contactLimiter,
   viewLimiter,
+  clippyLimiter,
   COMMENT_LIMIT_MESSAGE,
 };

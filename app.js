@@ -21,6 +21,7 @@ import logger, { loggerMiddleware } from './middleware/loggerMiddleware.js';
 import helmet from 'helmet';
 import * as config from './config/config.js';
 import { resolveTheme } from './config/themes.js';
+import { canUseClippy, CLIPPY } from './config/clippy.js';
 import { createAssetVersions } from './utils/assetVersions.js';
 import * as middleware from './middleware/securityMiddleware.js';
 import { requireDatabase } from './middleware/databaseMiddleware.js';
@@ -236,6 +237,8 @@ app.use((req, res, next) => {
       if (decoded && decoded.role === 'admin') res.locals.isAdmin = true;
     } catch { /* ignore token errors */ }
   }
+  res.locals.clippyChat = canUseClippy(res.locals.isAdmin);
+  res.locals.clippyPublic = CLIPPY.mode === 'public';
   next();
 });
 // 4. Request-Parsing (with security limits)
