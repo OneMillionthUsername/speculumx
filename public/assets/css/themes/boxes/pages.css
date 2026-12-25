@@ -83,6 +83,8 @@
 .comment-delete-btn { margin-left: auto; }
 
 /* ── Contact and legal pages ── */
+/* growing by hand stops here, as in the other themes; longer messages scroll inside the field */
+#contact-message { max-height: min(60vh, 420px); }
 .about-content, .container.my-5 .col-lg-8 { max-width: var(--reading-max); }
 .about-intro-row { display: flex; align-items: flex-start; gap: 24px; }
 .about-subtitle { margin: 24px 0 8px; font-size: 16px; font-weight: bold; }
