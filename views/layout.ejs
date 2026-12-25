@@ -14,11 +14,11 @@
     const __ver = typeof assetVersion !== 'undefined' ? assetVersion : '';
     // An address that changes with the content of the file (utils/assetVersions.js)
     const __asset = typeof assetUrl === 'function' ? assetUrl : (address) => address + '?v=' + __ver;
-    // Karl Klammer as a chatbot (config/clippy.js)
-    const __clippy = Boolean(__theme.clippyScript && typeof clippyChat !== 'undefined' && clippyChat);
+    // Karl Klammer: 'chat', 'hello' (a fixed greeting) or '' (config/clippy.js)
+    const __clippy = (__theme.clippyScript && typeof clippy !== 'undefined' && clippy) ? clippy : '';
 -%>
 <!DOCTYPE html>
-<html lang="de" data-theme="<%= __theme.id %>"<% if (__theme.backdrop) { %> data-backdrop="<%= __theme.backdrop %>"<% } %><% if (__clippy) { %> data-clippy<% } %>>
+<html lang="de" data-theme="<%= __theme.id %>"<% if (__theme.backdrop) { %> data-backdrop="<%= __theme.backdrop %>"<% } %><% if (__clippy) { %> data-clippy="<%= __clippy %>"<% } %>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

@@ -9,7 +9,7 @@ jest.unstable_mockModule('../utils/logger.js', () => ({
 jest.unstable_mockModule('../databases/mariaDB.js', () => ({ DatabaseService: {} }));
 jest.unstable_mockModule('../utils/csrf.js', () => ({ default: passThrough }));
 
-const { canUseClippy, parseClippyMode } = await import('../config/clippy.js');
+const { canUseClippy, clippyKind, parseClippyMode } = await import('../config/clippy.js');
 const service = await import('../services/clippyService.js');
 const { askClippy, ClippyTiredError, createDailyBudget, findOpenPost } = service;
 
@@ -34,6 +34,11 @@ describe('who may use Karl Klammer', () => {
     expect(parseClippyMode('yes')).toBe('admin');
     expect([canUseClippy(false, 'admin'), canUseClippy(true, 'admin')]).toEqual([false, true]);
     expect([canUseClippy(false, 'public'), canUseClippy(true, 'off')]).toEqual([true, false]);
+  });
+
+  it('leaves readers a fixed greeting while only the admin may chat', () => {
+    expect([clippyKind(false, 'admin'), clippyKind(true, 'admin'), clippyKind(false, 'public')]).toEqual(['hello', 'chat', 'chat']);
+    expect([clippyKind(false, 'off'), clippyKind(true, 'off')]).toEqual(['', '']);
   });
 });
 
