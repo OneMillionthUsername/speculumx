@@ -1,11 +1,11 @@
 // Easter egg of the "boxes" theme: now and then a pixel cat or a pixel dino strolls through the yellow header,
 // does one thing that is typical for its kind, and leaves again. Or a ghost flies across the window.
 //
-// Nothing is stored in the browser, so there is no "pause" after a visit: the chance per page view is simply low.
+// Nothing is stored in the browser, so there is no "pause" after a visit: every page view draws lots anew.
 // Adding #katze, #dino or #geist to the address sends one of them at once.
 
-export const CHANCE = 0.08; // per page view: about 22 % for a visit of three pages
-export const DELAY_SECONDS = [10, 40];
+export const CHANCE = 0.25; // per page view: about 58 % for a visit of three pages
+export const DELAY_SECONDS = [2, 3];
 
 const KINDS = ['katze', 'dino', 'geist'];
 const FRAME_MS = 45; // the figures move in steps, more frames would not show
