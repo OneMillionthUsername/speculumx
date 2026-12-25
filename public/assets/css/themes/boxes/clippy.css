@@ -1,0 +1,103 @@
+/* ============================================================
+   BOXES THEME — Karl Klammer as a chatbot (js/themes/boxes/clippy.js)
+   The paperclip with the yellow balloon of the old Office programs. He takes the place of the floating menu.
+   ============================================================ */
+
+/* "Ask Karl" in the floating menu: a small balloon */
+.clippy-btn svg { width: 28px; height: 28px; fill: var(--text); }
+.clippy-btn .sheet { fill: var(--quote); }
+.clippy-btn:hover svg { fill: var(--hover-ink); }
+.has-clippy .floating-menu { visibility: hidden; }
+.has-clippy .menu-options.active { visibility: hidden; }
+
+.clippy {
+    position: fixed;
+    right: 16px;
+    bottom: calc(12px + var(--clippy-lift, 0px));
+    z-index: 91;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    width: min(340px, calc(100vw - 24px));
+    max-height: calc(var(--clippy-room, 100vh) - 24px);
+    pointer-events: none;
+}
+.clippy > * { pointer-events: auto; }
+
+.clippy-balloon {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    min-height: 0;
+    margin-bottom: 16px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;          /* the balloon was round, unlike the boxes of the page */
+    background: var(--quote);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+}
+/* The tail: a square on its corner, cut to a slanted triangle, with the line on its two outer sides */
+.clippy-balloon::after {
+    content: "";
+    position: absolute;
+    right: 56px;
+    bottom: -9px;
+    width: 16px;
+    height: 16px;
+    border: solid var(--line);
+    border-width: 0 1px 1px 0;
+    background: linear-gradient(135deg, transparent 50%, var(--quote) 50%);
+    transform: rotate(45deg);
+}
+
+.clippy-close { position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; }
+.clippy-close:hover { color: var(--accent); }
+
+.clippy-log { position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 60px; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; }
+.clippy-log > :first-child { padding-right: 32px; }
+.clippy-message { flex: none; overflow-wrap: anywhere; }
+.clippy-message p { margin: 0; white-space: pre-line; }
+.clippy-message.is-user { align-self: flex-end; max-width: 85%; padding: 5px 9px; border: 1px solid var(--line); background: var(--surface); }
+.clippy-thinking { flex: none; margin: 0; color: var(--text-dim); }
+
+/* What he offers, with the blue dots of the original */
+.clippy-ideas, .clippy-links { margin: 0; padding: 0; list-style: none; }
+.clippy-links { margin-top: 6px; }
+.clippy-ideas li, .clippy-links li { position: relative; padding-left: 20px; }
+.clippy-ideas li::before, .clippy-links li::before { content: ""; position: absolute; top: 11px; left: 2px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.clippy-ideas button { padding: 5px 0; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
+.clippy-ideas button:hover { color: var(--accent); text-decoration: underline; }
+.clippy-links a { display: inline-block; padding: 5px 0; }
+
+.clippy-form { display: flex; gap: 6px; margin: 0; }
+.clippy-form textarea { flex: 1; min-width: 0; min-height: 0; height: 52px; margin: 0; padding: 5px 7px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: 16px/1.3 var(--font-ui); resize: none; }
+.clippy-form button { padding: 0 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+.clippy-form button:hover:enabled { background: var(--hover); color: var(--hover-ink); }
+.clippy-form button:disabled { color: var(--text-faint); cursor: default; }
+.clippy-note { margin: 0; color: var(--text-dim); font-size: 11px; line-height: 1.4; }
+
+.clippy-figure { position: relative; flex: none; width: 104px; height: 96px; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 40% 90%; }
+.clippy-figure img { display: block; width: 100%; height: 100%; }
+/* The eyelids */
+.clippy-figure svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #8f88b3; stroke: #4d4766; stroke-width: 4; opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .clippy-figure { animation: clippy-arrive 0.35s ease-out; }
+    .clippy-figure svg { animation: clippy-blink 5s steps(1) infinite; }
+    .is-thinking .clippy-figure { animation: clippy-think 1.2s ease-in-out infinite alternate; }
+}
+@keyframes clippy-arrive { from { transform: translateY(60px) scale(0.6); } 70% { transform: translateY(-6px) scale(1.04); } }
+@keyframes clippy-blink { 0%, 100% { opacity: 0; } 94% { opacity: 1; } 97% { opacity: 0; } }
+@keyframes clippy-think { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+
+@media (max-width: 620px) {
+    .clippy { right: 12px; }
+    .clippy-figure { width: 82px; height: 76px; }
+    .clippy-balloon::after { right: 44px; }
+}
+/* Little height (keyboard open, phone on its side): the balloon needs the room */
+@media (max-height: 480px) { .clippy-figure { display: none; } }

@@ -9,6 +9,7 @@ import cardRouter from './cardRoutes.js';
 import cardApiRouter from './cardApiRoutes.js';
 import postApiRouter from './postApiRoutes.js';
 import sitemapRouter from './sitemapRoutes.js';
+import clippyRouter from './clippyRoutes.js';
 import feedRouter from './feedRoutes.js';
 import adminStatsRouter from './adminStatsRoutes.js';
 
@@ -31,6 +32,7 @@ export default {
   postApiRouter,
   sitemapRouter,
   feedRouter,
+  clippyRouter,
   adminStatsRouter,
   // Note: debug endpoint is mounted directly in app.js as `/debug/headers`.
 };

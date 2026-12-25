@@ -14,9 +14,11 @@
     const __ver = typeof assetVersion !== 'undefined' ? assetVersion : '';
     // An address that changes with the content of the file (utils/assetVersions.js)
     const __asset = typeof assetUrl === 'function' ? assetUrl : (address) => address + '?v=' + __ver;
+    // Karl Klammer as a chatbot (config/clippy.js)
+    const __clippy = Boolean(__theme.clippyScript && typeof clippyChat !== 'undefined' && clippyChat);
 -%>
 <!DOCTYPE html>
-<html lang="de" data-theme="<%= __theme.id %>"<% if (__theme.backdrop) { %> data-backdrop="<%= __theme.backdrop %>"<% } %>>
+<html lang="de" data-theme="<%= __theme.id %>"<% if (__theme.backdrop) { %> data-backdrop="<%= __theme.backdrop %>"<% } %><% if (__clippy) { %> data-clippy<% } %>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -131,6 +133,10 @@
     <% __theme.scripts.forEach(function(src) { %>
     <script src="<%= __asset(src) %>" type="module"></script>
     <% }); %>
+
+    <% if (__clippy) { %>
+    <script src="<%= __asset(__theme.clippyScript) %>" type="module"></script>
+    <% } %>
 
     <% if (typeof script !== 'undefined' && script) { %>
     <%- script %>

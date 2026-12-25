@@ -40,11 +40,13 @@ export const THEMES = Object.freeze({
       '/assets/css/themes/soft/content.css',
       '/assets/css/themes/soft/admin.css',
       '/assets/css/themes/boxes/pages.css',
+      '/assets/css/themes/boxes/clippy.css',
     ]),
     scripts: Object.freeze(['/assets/js/themes/soft/navigation.js', '/assets/js/themes/boxes/scheme.js', '/assets/js/themes/boxes/visitors.js']),
     navbar: 'partials/boxes/navbar',
     sidebar: 'partials/boxes/sidebar',
     footer: 'partials/boxes/footer',
+    clippyScript: '/assets/js/themes/boxes/clippy.js', // only loaded for readers who may use him (config/clippy.js)
     postsOnHome: true,
     cardsPerPage: 3,
     prismStylesheet: null, // pages.css ships its own syntax colours
@@ -125,7 +127,7 @@ function normalize(value) {
  * @param {string} [themeName]    value of BLOG_THEME
  * @param {string} [backdropName] value of BLOG_BACKDROP
  * @returns {{ id: string, label: string, fontsUrl: string|null, colorScheme: string|null, stylesheets: readonly string[],
- *   scripts: readonly string[], navbar: string, sidebar?: string, footer?: string, postsOnHome?: boolean, darkMode?: boolean,
+ *   scripts: readonly string[], navbar: string, sidebar?: string, footer?: string, clippyScript?: string, postsOnHome?: boolean, darkMode?: boolean,
  *   cardsPerPage?: number, prismStylesheet: string|null,
  *   tinymceContentCss: boolean, backdrops: readonly {id: string, label: string}[],
  *   backdrop: string|null, photoCredit: { author: string, license: string, url: string }|null,

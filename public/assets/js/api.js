@@ -71,7 +71,7 @@ export async function makeApiRequest(url, options = {}) {
     }
 
     if (!response.ok) {
-      if (response.status === 403 && result?.error?.includes('csrf')) {
+      if (response.status === 403 && result?.error?.toLowerCase?.().includes('csrf')) {
         csrfToken = null;
       }
 

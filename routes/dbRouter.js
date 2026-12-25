@@ -21,6 +21,7 @@ export default function createDbRouter(requireDatabase, routes) {
   dbRouter.use('/api/blogpost', routes.postApiRouter);
   dbRouter.use('/api/comments', routes.commentsApiRouter);
   dbRouter.use('/api/cards', routes.cardApiRouter);
+  dbRouter.use('/api/clippy', routes.clippyRouter);
 
   dbRouter.use('/auth', routes.authRouter);
   dbRouter.use('/blogpost', routes.postRouter);

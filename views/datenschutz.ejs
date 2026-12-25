@@ -72,6 +72,24 @@
                     </p>
                 </section>
 
+                <% if (typeof clippyPublic !== 'undefined' && clippyPublic) { %>
+                <section class="mb-4">
+                    <h2 class="h4">Chat mit Karl Klammer</h2>
+                    <p>
+                        Wenn Sie Karl Klammer eine Frage stellen, wird der Text des laufenden Gesprächs zusammen mit Inhalten
+                        dieses Blogs an die Gemini API von Google übermittelt, die daraus eine Antwort erzeugt. Die Übermittlung
+                        erfolgt durch den Server dieser Website, Ihre IP-Adresse erhält Google dabei nicht. Eine Verarbeitung
+                        in Ländern außerhalb der EU, insbesondere in den USA, ist möglich. Der Chat selbst speichert das
+                        Gespräch nicht: Es endet, sobald Sie die Seite verlassen. Bitte geben Sie keine personenbezogenen
+                        Daten ein. Ohne Ihre Frage werden keine Daten an Google übermittelt.
+                    </p>
+                    <p>
+                        Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Beantwortung Ihrer Frage).
+                        Näheres steht in der <a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noopener noreferrer">Datenschutzerklärung von Google</a>.
+                    </p>
+                </section>
+                <% } %>
+
                 <section class="mb-4">
                     <h2 class="h4">Ihre Rechte</h2>
                     <p>Sie haben gemäß DSGVO das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17),
