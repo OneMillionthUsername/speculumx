@@ -62,6 +62,11 @@ a:hover { background: var(--hover); color: var(--hover-ink); }
 .brand:focus-visible { outline-color: var(--head-ink); }
 /* The hidden cat and dino (js/themes/boxes/visitors.js) walk along the lower edge of the header */
 .visitor { position: absolute; bottom: 0; left: 0; image-rendering: pixelated; pointer-events: none; }
+/* No room beside the title: the animal walks in front of it, the letters fall over, lie flat under its paws and jump up again */
+.visitor--front { z-index: 2; }
+.brand-word { display: inline-block; white-space: nowrap; }
+.brand-letter { display: inline-block; transform-origin: bottom; transition: transform 0.45s cubic-bezier(0.3, 2.2, 0.5, 1); }
+.brand-letter.is-flat { transform: translateY(var(--fall)) scaleY(0.3); transition: transform 0.14s ease-in; }
 .visitor--flying { position: fixed; top: 0; bottom: auto; z-index: 80; }  /* the ghost crosses the whole window */
 
 main { grid-area: main; padding: 16px; border: 1px solid var(--line); background: var(--surface); }

@@ -95,13 +95,53 @@ function createCanvas(width, height, scale) {
   return canvas;
 }
 
-/** Calls draw(time) until the time is up or the window changes its size, then removes the canvas. */
-function perform(canvas, seconds, draw) {
+/**
+ * Takes the title apart, so that the letters in the way can be trodden flat. Only the lowest line is within reach.
+ * @param {HTMLElement} title
+ * @param {number} ground lower edge of the header, in the window
+ * @returns {{ press: (from: number, to: number) => void, restore: () => void }} from and to in the window
+ */
+function loosenLetters(title, ground) {
+  const text = title.textContent;
+  const parts = text.split(/(\s+)/).map((word) => {
+    if (!word.trim()) return word;
+    const box = document.createElement('span'); // keeps the word in one line
+    box.className = 'brand-word';
+    box.append(...Array.from(word, (letter) => {
+      const span = document.createElement('span');
+      span.className = 'brand-letter';
+      span.textContent = letter;
+      return span;
+    }));
+    return box;
+  });
+  title.replaceChildren(...parts);
+  const letters = Array.from(title.querySelectorAll('.brand-letter'), (span) => {
+    const { left, right, bottom } = span.getBoundingClientRect();
+    return { span, left, right, bottom };
+  });
+  const lowest = Math.max(...letters.map(l => l.bottom));
+  const reachable = letters.filter(l => l.bottom > lowest - 5);
+  title.style.setProperty('--fall', `${Math.round(ground - lowest)}px`);
+  return {
+    press(from, to) {
+      for (const { span, left, right } of reachable) span.classList.toggle('is-flat', right > from && left < to);
+    },
+    restore() {
+      title.style.removeProperty('--fall');
+      title.textContent = text;
+    },
+  };
+}
+
+/** Calls draw(time) until the time is up or the window changes its size, then removes the canvas and calls done(). */
+function perform(canvas, seconds, draw, done = () => {}) {
   let begin = null;
   let drawn = 0;
   const leave = () => {
     window.removeEventListener('resize', leave);
     canvas.remove();
+    done();
   };
   window.addEventListener('resize', leave);
   const frame = (now) => {
@@ -124,6 +164,7 @@ function perform(canvas, seconds, draw) {
 /** Cat and dino: a walk along the lower edge of the header */
 async function walk(header, kind) {
   const { PETS, SCENE_WIDTH, SCENE_HEIGHT, FEET } = await import('./pets.js');
+  if (header.querySelector('.visitor')) return; // one at a time, they would share the letters
   const pet = PETS[kind];
   const action = pet.actions[Math.floor(Math.random() * pet.actions.length)];
 
@@ -133,24 +174,40 @@ async function walk(header, kind) {
   const context = canvas.getContext('2d');
   header.append(canvas);
 
+  const legs = planWalk(pet, action, canvas.width);
+  const last = legs[legs.length - 1];
+
+  // Where the title leaves no room beside it, the animal walks in front and treads the letters flat
+  const title = header.querySelector('.brand');
+  const edge = canvas.getBoundingClientRect();
+  const nearest = edge.left + (Math.min(...legs.map(l => l.to)) - FEET) * scale;
+  const letters = title && nearest < title.getBoundingClientRect().right ? loosenLetters(title, edge.bottom) : null;
+  if (letters) canvas.classList.add('visitor--front');
+
   const draw = (scene, x, mirrored) => {
     context.clearRect(0, 0, canvas.width, canvas.height);
+    let from = Infinity;
+    let to = -Infinity;
     scene.d.forEach((colour, i) => {
       if (!colour) return;
       const column = i % SCENE_WIDTH;
       context.fillStyle = colour;
-      context.fillRect(Math.round(x) + (mirrored ? FEET - column : column - FEET), Math.floor(i / SCENE_WIDTH), 1, 1);
+      const left = Math.round(x) + (mirrored ? FEET - column : column - FEET);
+      const row = Math.floor(i / SCENE_WIDTH);
+      context.fillRect(left, row, 1, 1);
+      if (row < SCENE_HEIGHT / 2) return; // what flies above does not tread on anything
+      from = Math.min(from, left);
+      to = Math.max(to, left + 1);
     });
+    letters?.press(edge.left + from * scale, edge.left + to * scale);
   };
 
-  const legs = planWalk(pet, action, canvas.width);
-  const last = legs[legs.length - 1];
   perform(canvas, last.start + last.seconds, (time) => {
     const leg = legs.findLast(l => time >= l.start) || legs[0];
     const passed = time - leg.start;
     if (leg.action) draw(action.frame(Math.min(passed, action.seconds - 0.01)), leg.from, false);
     else draw(pet.walk(passed), leg.from + (leg.to - leg.from) * (passed / leg.seconds), leg.to < leg.from);
-  });
+  }, () => letters?.restore());
 }
 
 /** The ghost: once across the window */
