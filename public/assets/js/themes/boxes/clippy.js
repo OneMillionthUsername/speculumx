@@ -18,7 +18,7 @@ export function greeting(isPost) {
 }
 
 // For readers while only the admin may chat: always the same words, no AI
-const WELCOME = 'Hallo! Willkommen auf meinem Blog!\nStöbere frei herum.\nUnd lass dich nicht vom Geist erschrecken ;)';
+const WELCOME = 'Hallo! Willkommen auf meinem Blog!\nStöbere frei herum und lass dich nicht vom Geist erschrecken ;)';
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
