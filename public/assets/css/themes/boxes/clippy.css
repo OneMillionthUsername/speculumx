@@ -59,6 +59,9 @@
 
 .clippy-log { position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 60px; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; }
 .clippy-log > :first-child { padding-right: 32px; }
+/* Only the fixed greeting: the balloon is as small as its text */
+.is-hello .clippy-balloon { width: auto; }
+.is-hello .clippy-log { min-height: 0; }
 .clippy-message { flex: none; overflow-wrap: anywhere; }
 .clippy-message p { margin: 0; white-space: pre-line; }
 .clippy-message.is-user { align-self: flex-end; max-width: 85%; padding: 5px 9px; border: 1px solid var(--line); background: var(--surface); }

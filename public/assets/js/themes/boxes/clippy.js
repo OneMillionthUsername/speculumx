@@ -1,6 +1,7 @@
 // Karl Klammer as a chatbot in the "boxes" theme: the paperclip with the yellow balloon of the old Office programs.
-// views/layout.ejs loads this file only for readers who may use him (config/clippy.js); the button that calls him is
-// in the floating menu (common.js). The conversation lives in this page only and ends with it.
+// <html data-clippy> (views/layout.ejs, config/clippy.js) says whether he can chat or only has a fixed greeting, which
+// asks no server. The button that calls him is in the floating menu (common.js). The conversation lives in this page
+// only and ends with it.
 
 import { makeApiRequest } from '../../api.js';
 import { closeFloatingMenu } from '../../common.js';
@@ -15,6 +16,9 @@ export function greeting(isPost) {
     ? { text: 'Es sieht so aus, als würdest du einen Beitrag lesen. Brauchst du Hilfe?', ideas: ['Fass mir den Beitrag kurz zusammen', 'Welche Beiträge passen dazu?', 'Erzähl mir etwas über dich'] }
     : { text: 'Es sieht so aus, als würdest du in einem Blog stöbern. Brauchst du Hilfe?', ideas: ['Empfiehl mir einen Beitrag', 'Worum geht es in diesem Blog?', 'Erzähl mir etwas über dich'] };
 }
+
+// For readers while only the admin may chat: always the same words, no AI
+const WELCOME = 'Hallo! Willkommen auf meinem Blog!\nStöbere frei herum.\nUnd lass dich nicht vom Geist erschrecken ;)';
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -41,21 +45,21 @@ export function renderMessage({ role, text, posts = [] }) {
   return message;
 }
 
-function build() {
-  const root = element('section', 'clippy');
+function build(canChat) {
+  const root = element('section', canChat ? 'clippy' : 'clippy is-hello');
   root.id = 'clippy';
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-label', 'Karl Klammer');
   root.innerHTML = `
     <div class="clippy-balloon">
       <button type="button" class="clippy-close" aria-label="Karl Klammer schließen">×</button>
-      <div class="clippy-log" role="log" tabindex="0" aria-label="Gespräch"></div>
+      <div class="clippy-log" role="log" tabindex="0" aria-label="Gespräch"></div>${canChat ? `
       <form class="clippy-form">
         <label class="sr-only" for="clippy-question">Deine Frage an Karl Klammer</label>
         <textarea id="clippy-question" rows="2" maxlength="${MAX_QUESTION_LENGTH}" placeholder="Gib hier deine Frage ein" required></textarea>
         <button type="submit">Fragen</button>
       </form>
-      <p class="clippy-note">KI-Antworten können falsch sein. Deine Fragen gehen an Google Gemini, schreib also nichts Persönliches. <a href="/datenschutz">Datenschutz</a></p>
+      <p class="clippy-note">KI-Antworten können falsch sein. Deine Fragen gehen an Google Gemini, schreib also nichts Persönliches. <a href="/datenschutz">Datenschutz</a></p>` : ''}
     </div>
     <button type="button" class="clippy-figure" aria-label="Karl Klammer schließen">
       <img src="/assets/media/clippy.webp" alt="" width="104" height="96">
@@ -64,12 +68,12 @@ function build() {
   return root;
 }
 
-export function createClippy() {
-  const root = build();
+export function createClippy({ canChat = document.documentElement.dataset.clippy === 'chat' } = {}) {
+  const root = build(canChat);
   const log = root.querySelector('.clippy-log');
   const form = root.querySelector('form');
   const field = root.querySelector('textarea');
-  const send = form.querySelector('button');
+  const send = root.querySelector('.clippy-form button');
   const messages = [];
   let opener = null;
   let busy = false;
@@ -120,6 +124,10 @@ export function createClippy() {
   }
 
   function greet() {
+    if (!canChat) {
+      log.append(renderMessage({ role: 'clippy', text: WELCOME }));
+      return;
+    }
     const { text, ideas } = greeting(onPost());
     log.append(renderMessage({ role: 'clippy', text }));
     const list = element('ul', 'clippy-ideas');
@@ -140,7 +148,7 @@ export function createClippy() {
     root.hidden = false;
     document.documentElement.classList.add('has-clippy');
     // On a phone the keyboard would cover the greeting
-    if (window.matchMedia('(hover: hover)').matches) field.focus();
+    if (canChat && window.matchMedia('(hover: hover)').matches) field.focus();
     else log.focus({ preventScroll: true });
   }
 
@@ -150,14 +158,14 @@ export function createClippy() {
     opener?.focus({ preventScroll: true });
   }
 
-  form.addEventListener('submit', (event) => {
+  form?.addEventListener('submit', (event) => {
     event.preventDefault();
     if (busy) return;
     const question = field.value;
     field.value = '';
     ask(question);
   });
-  field.addEventListener('keydown', (event) => {
+  field?.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
     event.preventDefault();
     form.requestSubmit();

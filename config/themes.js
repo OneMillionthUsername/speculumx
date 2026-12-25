@@ -46,7 +46,7 @@ export const THEMES = Object.freeze({
     navbar: 'partials/boxes/navbar',
     sidebar: 'partials/boxes/sidebar',
     footer: 'partials/boxes/footer',
-    clippyScript: '/assets/js/themes/boxes/clippy.js', // only loaded for readers who may use him (config/clippy.js)
+    clippyScript: '/assets/js/themes/boxes/clippy.js', // not loaded when he is off (config/clippy.js)
     postsOnHome: true,
     cardsPerPage: 3,
     prismStylesheet: null, // pages.css ships its own syntax colours
