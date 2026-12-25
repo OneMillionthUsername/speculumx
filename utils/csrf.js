@@ -11,7 +11,8 @@ const csrfProtection = csrf({
     // Only use 'none' if frontend and backend are on different domains
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production', // HTTPS only in Production
-    maxAge: 60 * 60,          // 1 Stunde Lebensdauer (in Sekunden, cookie-Package-Konvention)
+    // No maxAge: the cookie lasts as long as the browser session. With a fixed lifetime, the forms of a page
+    // left open longer than that (logout, comments, the post editor) all fail with "Invalid CSRF token".
   },
   // CSRF-Token aus Header ODER Body akzeptieren
   value: (req) => {
