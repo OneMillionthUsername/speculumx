@@ -54,7 +54,8 @@
     transform: rotate(45deg);
 }
 
-.clippy-close { position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; }
+/* Above the conversation, which is positioned as well and comes later */
+.clippy-close { position: absolute; top: 0; right: 0; z-index: 1; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; }
 .clippy-close:hover { color: var(--accent); }
 
 .clippy-log { position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 60px; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; }
