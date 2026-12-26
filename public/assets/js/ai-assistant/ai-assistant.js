@@ -173,7 +173,8 @@ function build() {
   root.innerHTML = `
     <div class="ai-panel-head">
       <h2 id="ai-panel-title">KI-Assistent</h2>
-      <button type="button" class="ai-panel-close" aria-label="KI-Assistent schließen">×</button>
+      <button type="button" class="ai-panel-minimize" aria-label="Minimieren" title="Minimieren">–</button>
+      <button type="button" class="ai-panel-close" aria-label="KI-Assistent schließen" title="Schließen">×</button>
     </div>
     <div class="ai-log" role="log" tabindex="0" aria-label="Gespräch"></div>
     <p class="ai-target"></p>
@@ -193,6 +194,7 @@ export function createAssistant() {
   const form = root.querySelector('form');
   const input = root.querySelector('textarea');
   const send = form.querySelector('button');
+  const minimizer = root.querySelector('.ai-panel-minimize');
   const messages = [];
   let opener = null;
   let busy = false;
@@ -260,6 +262,16 @@ export function createAssistant() {
     send.disabled = false;
   }
 
+  // Only the head and the line about the marked passage stay, so the text below can be read and marked
+  function minimize(small) {
+    root.classList.toggle('is-minimized', small);
+    const label = small ? 'Fenster wieder öffnen' : 'Minimieren';
+    minimizer.textContent = small ? '□' : '–';
+    minimizer.title = label;
+    minimizer.setAttribute('aria-label', label);
+    if (!small) input.focus({ preventScroll: true });
+  }
+
   function open(button) {
     opener = button || null;
     if (!log.childElementCount) log.append(renderMessage({ role: 'ai', text: GREETING }));
@@ -267,7 +279,7 @@ export function createAssistant() {
     document.querySelector('#clippy:not([hidden]) .clippy-close')?.click(); // same corner
     root.hidden = false;
     document.documentElement.classList.add('has-ai-panel');
-    input.focus({ preventScroll: true });
+    minimize(false);
   }
 
   function close() {
@@ -292,6 +304,7 @@ export function createAssistant() {
     if (event.key === 'Escape') close();
   });
   root.querySelector('.ai-panel-close').addEventListener('click', close);
+  minimizer.addEventListener('click', () => minimize(!root.classList.contains('is-minimized')));
 
   root.hidden = true;
   document.body.append(root);

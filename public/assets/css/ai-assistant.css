@@ -28,9 +28,9 @@
 .has-ai-panel :is(.floating-menu, .menu-options.active) { visibility: hidden; }
 
 .ai-panel-head { display: flex; flex: none; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: var(--panel-head); }
-.ai-panel-head h2 { margin: 0; padding: 0 12px; border: 0; background: none; color: inherit; font: bold 14px/1.4 var(--font-ui, inherit); }
-.ai-panel-close { width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
-.ai-panel-close:hover { background: var(--hover, transparent); color: var(--hover-ink, inherit); }
+.ai-panel-head h2 { flex: 1; margin: 0; padding: 0 12px; border: 0; background: none; color: inherit; font: bold 14px/1.4 var(--font-ui, inherit); }
+:is(.ai-panel-minimize, .ai-panel-close) { width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+:is(.ai-panel-minimize, .ai-panel-close):hover { background: var(--hover, transparent); color: var(--hover-ink, inherit); }
 
 .ai-log { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; gap: 12px; min-height: 60px; padding: 12px; overflow-y: auto; overscroll-behavior: contain; }
 .ai-message { flex: none; max-width: 100%; overflow-wrap: anywhere; }
@@ -54,6 +54,10 @@
 .ai-form { display: flex; flex: none; gap: 8px; margin: 0; padding: 6px 12px 8px; }
 .ai-form textarea { flex: 1; min-width: 0; min-height: 0; height: 68px; margin: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--r-sm, 0); background: var(--panel); color: var(--text); font: 16px/1.35 var(--font-ui, inherit); resize: none; }
 .ai-note { flex: none; margin: 0; padding: 0 12px 10px; color: var(--panel-dim); font-size: 11px; line-height: 1.4; }
+
+.ai-panel.is-minimized { width: min(300px, calc(100vw - 24px)); }
+.is-minimized > :is(.ai-log, .ai-form, .ai-note) { display: none; }
+.is-minimized .ai-target { padding-bottom: 8px; border-top: 0; }
 
 @media (max-width: 620px) { .ai-panel { right: 12px; bottom: calc(12px + var(--keyboard-lift, 0px)); max-height: min(70vh, calc(var(--keyboard-room, 100vh) - 24px)); } }
 /* Little height (keyboard open, phone on its side): the conversation needs the room */

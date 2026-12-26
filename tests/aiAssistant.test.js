@@ -63,6 +63,21 @@ describe('the window', () => {
     expect(sent(1).messages[1].text).toContain('<p>Schluss</p>');
   });
 
+  it('can be minimized without losing the request, and opens again with the button of the editor', () => {
+    const { root, open } = createAssistant();
+    open();
+    const input = root.querySelector('textarea');
+    input.value = 'Mach das';
+    root.querySelector('.ai-panel-minimize').click();
+    expect(root.classList.contains('is-minimized')).toBe(true);
+    selected = '<b>Alt</b>';
+    editor.on.mock.calls[0][1]();
+    expect(root.querySelector('.ai-target').textContent).toBe('Markiert: Alt');
+    open();
+    expect(root.classList.contains('is-minimized')).toBe(false);
+    expect([input.value, document.activeElement]).toEqual(['Mach das', input]);
+  });
+
   it('gives a request back that failed', async () => {
     global.fetch.mockResolvedValue({ ok: false, status: 503, json: async () => ({ error: 'Gerade nicht.' }) });
     const { ask, root } = createAssistant();
