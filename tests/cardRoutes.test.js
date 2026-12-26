@@ -32,7 +32,7 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use('/cards', cardRouter);
 
-const { CardImageException } = await import('../models/customExceptions.js');
+const { CardImageException, CardTextTooLongException } = await import('../models/customExceptions.js');
 
 const card = { title: 'Titel', link: 'https://example.org/a', img_link: '/assets/img/card-default.webp' };
 
@@ -61,6 +61,18 @@ describe('card routes return to the card list', () => {
     expect(created.headers.location).toBe('/cards/create?error=image');
     const updated = await request(app).post('/cards/5/update').type('form').send(card).expect(303);
     expect(updated.headers.location).toBe('/cards/5/edit?error=1');
+  });
+
+  it('to the form, with the reason, when a text is too long', async () => {
+    cardController.createCard.mockRejectedValue(new CardTextTooLongException('subtitle'));
+    const res = await request(app).post('/cards/create').type('form').send({ ...card, subtitle: 'x'.repeat(501) }).expect(303);
+    expect(res.headers.location).toBe('/cards/create?error=long-subtitle');
+  });
+
+  it('counts a line break of the subtitle as one character', async () => {
+    cardController.createCard.mockResolvedValue({ id: 6 });
+    await request(app).post('/cards/create').type('form').send({ ...card, subtitle: 'a\r\nb' }).expect(303);
+    expect(cardController.createCard).toHaveBeenCalledWith(expect.objectContaining({ subtitle: 'a\nb' }));
   });
 
   it('after deleting, not to the edit page of the deleted card', async () => {

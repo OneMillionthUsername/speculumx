@@ -8,7 +8,7 @@ import { drawMotif, motifLink } from './shared/cardMotifs.js';
 const field = (id) => document.getElementById(id);
 
 // Suggests the subtitle from the linked page. Only fills the field: saving stays with the admin.
-function initializeDescribe() {
+function initializeDescribe(checkSubtitle) {
   const [title, link, subtitle, box, button, undo, status] = ['title', 'link', 'subtitle', 'card-describe', 'card-describe-btn', 'card-describe-undo', 'card-describe-status'].map(field);
   let previous = '';
 
@@ -28,6 +28,7 @@ function initializeDescribe() {
       if (!result.success || !result.data?.subtitle) throw new Error(result.error || 'Keine Antwort erhalten.');
       previous = subtitle.value;
       subtitle.value = result.data.subtitle;
+      checkSubtitle();
       undo.hidden = !previous.trim();
       status.textContent = 'Vorschlag eingefügt. Bitte prüfen und dann die Card speichern.';
     } catch (error) {
@@ -39,12 +40,35 @@ function initializeDescribe() {
 
   undo.addEventListener('click', () => {
     subtitle.value = previous;
+    checkSubtitle();
     undo.hidden = true;
     status.textContent = 'Der vorherige Text ist wieder da.';
     subtitle.focus();
   });
 
   box.hidden = false;
+}
+
+// Says why a long subtitle cannot be saved, instead of cutting off pasted text like maxlength does.
+// Returns the check, because text set by a script fires no input event.
+function initializeSubtitleLength() {
+  const [subtitle, message] = ['subtitle', 'subtitle-error'].map(field);
+  const max = Number(subtitle.dataset.maxLength);
+  const check = () => {
+    const { length } = subtitle.value;
+    const text = length > max ? `Der Untertitel ist zu lang: ${length} Zeichen, erlaubt sind höchstens ${max}. Bitte kürzen.` : '';
+    message.textContent = text;
+    message.hidden = !text;
+    return !text;
+  };
+  subtitle.addEventListener('input', check);
+  subtitle.form.addEventListener('submit', (event) => {
+    if (check()) return;
+    event.preventDefault();
+    subtitle.focus();
+  });
+  check();
+  return check;
 }
 
 export function initializeCardForm() {
@@ -82,5 +106,5 @@ export function initializeCardForm() {
   form.addEventListener('input', show);
   form.addEventListener('change', show);
   show();
-  initializeDescribe();
+  initializeDescribe(initializeSubtitleLength());
 }

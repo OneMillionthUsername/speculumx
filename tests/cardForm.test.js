@@ -23,6 +23,46 @@ beforeEach(() => {
   initializeCardForm();
 });
 
+describe('length of the subtitle in the card form', () => {
+  const type = (text) => {
+    el('subtitle').value = text;
+    el('subtitle').dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
+  // True when the form would be sent
+  const submit = () => {
+    const event = new Event('submit', { cancelable: true });
+    el('card-form').dispatchEvent(event);
+    return !event.defaultPrevented;
+  };
+
+  it('names the reason and blocks saving until the text is short enough', () => {
+    expect(el('subtitle-error').hidden).toBe(true);
+    type('x'.repeat(501));
+    expect(el('subtitle-error').hidden).toBe(false);
+    expect(el('subtitle-error').textContent).toContain('501 Zeichen, erlaubt sind höchstens 500');
+    expect(submit()).toBe(false);
+    expect(document.activeElement).toBe(el('subtitle'));
+    type('x'.repeat(500));
+    expect(el('subtitle-error').hidden).toBe(true);
+    expect(submit()).toBe(true);
+  });
+
+  it('is checked again when the previous text comes back', async () => {
+    type('x'.repeat(501));
+    makeApiRequest.mockResolvedValue({ success: true, data: { subtitle: 'Kurz' } });
+    await describeClick();
+    expect(el('subtitle-error').hidden).toBe(true);
+    el('card-describe-undo').click();
+    expect(el('subtitle-error').hidden).toBe(false);
+  });
+
+  it('is named after a failed save as well', () => {
+    const html = ejs.render(fs.readFileSync(file, 'utf8'), { isAdmin: true, error: 'long-subtitle' });
+    expect(html).toContain('Card konnte nicht gespeichert werden. Der Untertitel ist zu lang. Bitte kürzen.');
+  });
+});
+
 describe('suggested subtitle in the card form', () => {
   it('fills the field and can bring the previous text back', async () => {
     expect(el('card-describe').hidden).toBe(false);

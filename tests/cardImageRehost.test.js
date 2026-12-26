@@ -15,7 +15,7 @@ jest.unstable_mockModule('../utils/safeFetch.js', () => ({ safeFetch, bodyText: 
 
 const { isExternalImage, rehostCardImage, removeCardImageFiles } = await import('../services/cardImageService.js');
 const { default: cardController } = await import('../controllers/cardController.js');
-const { CardImageException } = await import('../models/customExceptions.js');
+const { CardImageException, CardTextTooLongException } = await import('../models/customExceptions.js');
 
 const URL_A = 'https://img.example.net/a?u=1&f=2';
 const image = (width, height) => sharp({ create: { width, height, channels: 3, background: '#a4491b' } });
@@ -80,5 +80,19 @@ describe('saving a card whose image cannot be loaded', () => {
     await expect(cardController.updateCard(3, card)).rejects.toThrow(CardImageException);
     expect(DatabaseService.createCard).not.toHaveBeenCalled();
     expect(DatabaseService.updateCard).not.toHaveBeenCalled();
+  });
+});
+
+describe('saving a card with a text that is too long', () => {
+  const card = { title: 'T', link: 'https://example.org/a', img_link: '/assets/img/card-default.webp' };
+
+  it('names the field, also when only the database finds it too long', async () => {
+    const long = { ...card, subtitle: 'x'.repeat(501) };
+    await expect(cardController.createCard(long)).rejects.toMatchObject({ name: 'CardTextTooLongException', field: 'subtitle' });
+    await expect(cardController.updateCard(3, long)).rejects.toThrow(CardTextTooLongException);
+    expect(DatabaseService.createCard).not.toHaveBeenCalled();
+
+    DatabaseService.createCard.mockRejectedValue(new Error('Error in createCard: (conn:1, no: 1406) Data too long for column \'link\' at row 1'));
+    await expect(cardController.createCard(card)).rejects.toMatchObject({ field: 'link' });
   });
 });

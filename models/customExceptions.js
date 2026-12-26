@@ -32,6 +32,15 @@ export class CardImageException extends CardControllerException {
   }
 }
 
+// A text of a card is longer than allowed; `field` is the column (title, subtitle, link or img_link)
+export class CardTextTooLongException extends CardControllerException {
+  constructor(field, details = null) {
+    super(`Card ${field} is too long`, details);
+    this.name = 'CardTextTooLongException';
+    this.field = field;
+  }
+}
+
 export class CommentControllerException extends Error {
   constructor(message, details = null) {
     super(message);
