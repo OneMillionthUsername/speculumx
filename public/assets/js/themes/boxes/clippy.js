@@ -18,8 +18,17 @@ export function greeting(isPost) {
     : { text: 'Es sieht so aus, als würdest du in einem Blog stöbern. Brauchst du Hilfe?', ideas: ['Empfiehl mir einen Beitrag', 'Worum geht es in diesem Blog?', 'Erzähl mir etwas über dich'] };
 }
 
-// For readers while only the admin may chat: always the same words, no AI
-const WELCOME = 'Hallo! Willkommen auf meinem Blog!\nStöbere frei herum und lass dich nicht vom Geist erschrecken ;)';
+// For readers while only the admin may chat: one of these at random, no AI
+const WELCOMES = [
+  'Hallo! Willkommen auf meinem Blog!\nStöbere frei herum und lass dich nicht vom Geist erschrecken ;)',
+  'Ich bin Karl Klammer, deine allseits beliebte Büroklammer aus den alten Office-Tagen, und verbringe meine Pension nun hier im Blog. Manchmal frage ich mich, ob ich eigentlich aus Stahl oder reiner Existenzangst gebogen bin.',
+];
+
+/** A random text, but never the one that was shown last. */
+export function pickWelcome(last = '', random = Math.random) {
+  const others = WELCOMES.filter(text => text !== last);
+  return others[Math.floor(random() * others.length)];
+}
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -78,6 +87,7 @@ export function createClippy({ canChat = document.documentElement.dataset.clippy
   const messages = [];
   let opener = null;
   let busy = false;
+  let welcome = '';
 
   // The newest message starts at the top of the visible part, so a long answer is read from its beginning
   const show = (node) => {
@@ -126,7 +136,8 @@ export function createClippy({ canChat = document.documentElement.dataset.clippy
 
   function greet() {
     if (!canChat) {
-      log.append(renderMessage({ role: 'clippy', text: WELCOME }));
+      welcome = pickWelcome(welcome);
+      log.replaceChildren(renderMessage({ role: 'clippy', text: welcome }));
       return;
     }
     const { text, ideas } = greeting(onPost());
@@ -145,7 +156,8 @@ export function createClippy({ canChat = document.documentElement.dataset.clippy
 
   function open(button) {
     opener = button;
-    if (!log.childElementCount) greet();
+    // The fixed text changes with every visit to Karl, a conversation stays
+    if (!canChat || !log.childElementCount) greet();
     root.hidden = false;
     document.documentElement.classList.add('has-clippy');
     // On a phone the keyboard would cover the greeting
