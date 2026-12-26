@@ -2,156 +2,88 @@
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 import express from 'express';
 
-// Same setup as production today: no Anthropic key, so Gemini serves every request
-jest.unstable_mockModule('../config/config.js', () => ({
-  ANTHROPIC_API_KEY: '',
-  GEMINI_API_KEY: 'test-gemini-key',
-}));
+const passThrough = (req, res, next) => next();
+// Even with a key for Claude the assistant has to stay with Gemini, which is free
+jest.unstable_mockModule('../config/config.js', () => ({ IS_PRODUCTION: false, ANTHROPIC_API_KEY: 'paid', GEMINI_API_KEY: 'test-gemini-key' }));
+const requireAdmin = jest.fn(passThrough);
 jest.unstable_mockModule('../middleware/authMiddleware.js', () => ({
-  authenticateToken: (req, res, next) => next(),
-  requireAdmin: (req, res, next) => next(),
+  authenticateToken: passThrough,
+  requireAdmin: (req, res, next) => requireAdmin(req, res, next),
 }));
-jest.unstable_mockModule('../utils/csrf.js', () => ({
-  default: (req, res, next) => next(),
-}));
+jest.unstable_mockModule('../utils/csrf.js', () => ({ default: passThrough }));
 jest.unstable_mockModule('../utils/logger.js', () => ({
   default: { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} },
 }));
-
-const mockGenerateContent = jest.fn();
-const mockGoogleGenAI = jest.fn(() => ({ models: { generateContent: mockGenerateContent } }));
-jest.unstable_mockModule('@google/genai', () => ({ GoogleGenAI: mockGoogleGenAI }));
+const generateContent = jest.fn();
+jest.unstable_mockModule('@google/genai', () => ({ GoogleGenAI: class { models = { generateContent }; } }));
 
 const { default: aiRouter } = await import('../routes/aiRoutes.js');
+const { MAX_REWRITE_LENGTH } = await import('../services/editorAssistantService.js');
 const request = (await import('supertest')).default;
-// The client is created at import time; clearMocks wipes call records before each test
-const clientOptions = mockGoogleGenAI.mock.calls[0]?.[0];
 
-function buildApp() {
-  const app = express();
-  app.use(express.json());
-  app.use('/api/ai', aiRouter);
-  return app;
-}
+const app = express();
+app.use(express.json({ limit: '2mb' }));
+app.use('/api/ai', aiRouter);
+const post = body => request(app).post('/api/ai/assist').send(body);
+const ask = (text, rest = {}) => post({ messages: [{ role: 'user', text }], ...rest });
+const answers = value => generateContent.mockResolvedValue({ text: typeof value === 'string' ? value : JSON.stringify(value) });
 
-function apiError(status, message) {
-  return Object.assign(new Error(message), { status });
-}
+beforeEach(() => {
+  generateContent.mockReset();
+  requireAdmin.mockImplementation(passThrough);
+});
 
-describe('POST /api/ai/generate (Gemini via @google/genai)', () => {
-  beforeEach(() => {
-    mockGenerateContent.mockReset();
-  });
-
-  it('creates the client with the configured API key', () => {
-    expect(clientOptions).toEqual({ apiKey: 'test-gemini-key' });
-  });
-
-  it('calls the requested model with the system instruction and returns its text', async () => {
-    mockGenerateContent.mockResolvedValue({ text: 'Verbesserter Text' });
-
-    const res = await request(buildApp())
-      .post('/api/ai/generate')
-      .send({ prompt: 'Text', systemInstruction: 'Du bist Lektor.', model: 'gemini-3.8-flash' });
-
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({ success: true, data: { text: 'Verbesserter Text', model: 'gemini-3.8-flash' } });
-    expect(mockGenerateContent).toHaveBeenCalledWith({
-      model: 'gemini-3.8-flash',
-      contents: 'Text',
-      config: { systemInstruction: 'Du bist Lektor.' },
+describe('POST /api/ai/assist', () => {
+  it('gives the model the post, the marked passage and the conversation', async () => {
+    answers({ answer: 'Gekürzt.', html: '<p>Kurz.</p>', place: 'replace' });
+    const res = await post({
+      title: 'Die Stoa', tags: 'Ethik', html: '<p>Lang.</p>', selection: 'Lang.',
+      messages: [{ role: 'user', text: 'Hallo' }, { role: 'ai', text: 'Ja?' }, { role: 'user', text: 'Mach das kürzer' }],
     });
-  });
-
-  it('omits the config when there is no system instruction', async () => {
-    mockGenerateContent.mockResolvedValue({ text: 'ok' });
-
-    await request(buildApp()).post('/api/ai/generate').send({ prompt: 'Text', systemInstruction: '' });
-
-    expect(mockGenerateContent).toHaveBeenCalledWith({ model: 'gemini-3.8-flash', contents: 'Text' });
-  });
-
-  it('moves on to the next model when the free-tier quota of one model is exhausted', async () => {
-    mockGenerateContent
-      .mockRejectedValueOnce(apiError(429, 'RESOURCE_EXHAUSTED'))
-      .mockResolvedValueOnce({ text: 'vom Fallback' });
-
-    const res = await request(buildApp()).post('/api/ai/generate').send({ prompt: 'Text' });
-
     expect(res.status).toBe(200);
-    expect(res.body.data).toEqual({ text: 'vom Fallback', model: 'gemini-3.7-flash' });
-    expect(mockGenerateContent.mock.calls.map(([params]) => params.model))
-      .toEqual(['gemini-3.8-flash', 'gemini-3.7-flash']);
+    expect(res.body).toEqual({ answer: 'Gekürzt.', titles: [], tags: [], html: '<p>Kurz.</p>', place: 'replace' });
+    const { contents } = generateContent.mock.calls[0][0];
+    for (const part of ['Die Stoa', 'Ethik', '<p>Lang.</p>', '"markierung":"Lang."', 'Mach das kürzer', 'Ja?']) expect(contents).toContain(part);
   });
 
-  it('works through the whole free-tier chain before answering 429', async () => {
-    mockGenerateContent.mockRejectedValue(apiError(429, 'RESOURCE_EXHAUSTED'));
+  it('cleans titles and tags and ignores fields the model left empty', async () => {
+    answers({ answer: null, titles: ['<b>Eins</b>', '', 'Zwei'], tags: ['#Ethik', 'Ethik', 'Stoa'], html: null, place: '' });
+    expect((await ask('Titel und Tags')).body).toEqual({ answer: '', titles: ['Eins', 'Zwei'], tags: ['Ethik', 'Stoa'], html: '', place: 'cursor' });
+  });
 
-    const res = await request(buildApp()).post('/api/ai/generate').send({ prompt: 'Text' });
+  it('never replaces a post of which the model has only seen the beginning', async () => {
+    answers({ answer: 'Fertig.', html: '<p>Anfang</p>', place: 'replace' });
+    const html = 'wort '.repeat(MAX_REWRITE_LENGTH / 5 + 1);
+    const whole = await ask('Korrigiere', { html });
+    expect(whole.body.html).toBe('');
+    expect(whole.body.answer).toMatch(/Markiere einen Abschnitt/);
+    expect((await ask('Korrigiere', { html, selection: 'wort' })).body.html).toBe('<p>Anfang</p>');
+  });
 
+  it('is only for the admin', async () => {
+    requireAdmin.mockImplementation((req, res) => res.status(403).json({ error: 'no' }));
+    expect((await ask('Hallo')).status).toBe(403);
+    expect(generateContent).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['no message', { messages: [] }],
+    ['an answer as the last message', { messages: [{ role: 'ai', text: 'x' }] }],
+    ['a message that is too long', { messages: [{ role: 'user', text: 'x'.repeat(4001) }] }],
+  ])('rejects %s without asking the model', async (_name, body) => {
+    expect((await post(body)).status).toBe(400);
+    expect(generateContent).not.toHaveBeenCalled();
+  });
+
+  it('says so when the free quota of all models is used up', async () => {
+    generateContent.mockRejectedValue(Object.assign(new Error('RESOURCE_EXHAUSTED'), { status: 429 }));
+    const res = await ask('Hallo');
     expect(res.status).toBe(429);
-    expect(mockGenerateContent.mock.calls.map(([params]) => params.model)).toEqual([
-      'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite',
-    ]);
+    expect(res.body.error).toMatch(/Kontingent/);
   });
 
-  it('continues with the current chain when a cached old script requests a retired model', async () => {
-    mockGenerateContent
-      .mockRejectedValueOnce(apiError(404, 'models/gemini-3-flash-preview is not found'))
-      .mockResolvedValueOnce({ text: 'ok' });
-
-    const res = await request(buildApp()).post('/api/ai/generate').send({ prompt: 'Text', model: 'gemini-3-flash-preview' });
-
-    expect(res.body.data.model).toBe('gemini-3.8-flash');
-    expect(mockGenerateContent.mock.calls.map(([params]) => params.model))
-      .toEqual(['gemini-3-flash-preview', 'gemini-3.8-flash']);
-  });
-
-  it('moves on to the next model when the connection times out or drops', async () => {
-    const headersTimeout = new TypeError('fetch failed', { cause: { code: 'UND_ERR_HEADERS_TIMEOUT', message: 'Headers Timeout Error' } });
-    const reset = new TypeError('fetch failed', { cause: { code: 'ECONNRESET', message: 'socket hang up' } });
-    mockGenerateContent
-      .mockRejectedValueOnce(headersTimeout)
-      .mockRejectedValueOnce(reset)
-      .mockResolvedValueOnce({ text: 'ok' });
-
-    const res = await request(buildApp()).post('/api/ai/generate').send({ prompt: 'Text' });
-
-    expect(res.status).toBe(200);
-    expect(res.body.data.model).toBe('gemini-3.6-flash');
-  });
-
-  it('does not try other models when the API key is rejected', async () => {
-    mockGenerateContent.mockRejectedValue(apiError(403, 'Permission denied for model gemini-3.8-flash'));
-
-    const res = await request(buildApp()).post('/api/ai/generate').send({ prompt: 'Text' });
-
-    expect(mockGenerateContent).toHaveBeenCalledTimes(1);
-    expect(res.body.success).toBe(false);
-  });
-
-  it('does not try other models for a non-availability error', async () => {
-    mockGenerateContent.mockRejectedValue(apiError(400, 'INVALID_ARGUMENT'));
-
-    const res = await request(buildApp()).post('/api/ai/generate').send({ prompt: 'Text' });
-
-    expect(res.status).toBe(500);
-    expect(mockGenerateContent).toHaveBeenCalledTimes(1);
-  });
-
-  it('reports a blocked answer as an error instead of returning empty text', async () => {
-    mockGenerateContent.mockResolvedValue({ text: undefined, promptFeedback: { blockReason: 'SAFETY' } });
-
-    const res = await request(buildApp()).post('/api/ai/generate').send({ prompt: 'Text' });
-
-    expect(res.status).toBe(500);
-    expect(res.body.success).toBe(false);
-  });
-
-  it('rejects a missing prompt without calling the API', async () => {
-    const res = await request(buildApp()).post('/api/ai/generate').send({});
-
-    expect(res.status).toBe(400);
-    expect(mockGenerateContent).not.toHaveBeenCalled();
+  it.each(['kein JSON', '{}'])('asks to try again after a useless answer (%s)', async (text) => {
+    answers(text);
+    expect((await ask('Hallo')).status).toBe(503);
   });
 });

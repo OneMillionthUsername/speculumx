@@ -695,8 +695,7 @@ a.page-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(--surf
 
 .modal-container,
 #admin-login-modal .modal-content,
-.confirm-modal .modal-content,
-.ai-summary-modal-container {
+.confirm-modal .modal-content {
     position: relative;
     width: min(92%, 460px);
     max-width: 640px;
@@ -716,14 +715,11 @@ a.page-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(--surf
 #admin-login-modal label { margin-top: 1rem; }
 #admin-login-modal .modal-actions,
 .confirm-modal .modal-actions,
-.modal-container .modal-footer,
-.ai-summary-modal-footer { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.4rem; }
+.modal-container .modal-footer { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.4rem; }
 #admin-login-error { display: none; margin-top: 0.9rem; font-family: var(--font-ui); font-size: 0.875rem; color: var(--danger); }
 
 #admin-login-cancel, #admin-login-submit,
-.modal-button,
-.ai-summary-modal-button-primary,
-.ai-summary-modal-button-secondary {
+.modal-button {
     padding: 0.65rem 1.3rem;
     border: 0;
     border-radius: var(--r-pill);
@@ -733,17 +729,15 @@ a.page-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(--surf
     cursor: pointer;
     transition: background var(--t-fast), transform var(--t-fast);
 }
-#admin-login-submit, .modal-button, .ai-summary-modal-button-primary { background: var(--accent); color: var(--accent-ink); }
-#admin-login-submit:hover, .modal-button:hover, .ai-summary-modal-button-primary:hover { background: var(--accent-strong); transform: translateY(-1px); }
-#admin-login-cancel, .modal-button.secondary, .ai-summary-modal-button-secondary { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); }
-#admin-login-cancel:hover, .modal-button.secondary:hover, .ai-summary-modal-button-secondary:hover { background: color-mix(in srgb, var(--text) 16%, transparent); }
+#admin-login-submit, .modal-button { background: var(--accent); color: var(--accent-ink); }
+#admin-login-submit:hover, .modal-button:hover { background: var(--accent-strong); transform: translateY(-1px); }
+#admin-login-cancel, .modal-button.secondary { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); }
+#admin-login-cancel:hover, .modal-button.secondary:hover { background: color-mix(in srgb, var(--text) 16%, transparent); }
 
 .modal-container h2, .modal-container h3, .modal-container h4 { margin: 0 0 0.8rem; }
 .modal-container pre.modal-content { padding: 1rem 1.2rem; border-radius: var(--r-md); background: var(--surface-sunken); overflow-x: auto; font-family: var(--font-ui); font-size: 0.875rem; }
 .modal-container .modal-content { white-space: pre-wrap; color: inherit; }
 .confirm-modal .modal-body p { margin: 0 0 0.4rem; }
-.ai-summary-modal-header { margin-bottom: 0.9rem; }
-.ai-summary-modal-content { color: var(--text-dim); line-height: 1.6; }
 
 /* ── Footer ── */
 .site-footer {

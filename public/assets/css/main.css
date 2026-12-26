@@ -3700,56 +3700,6 @@ a.tag:hover {
     border-radius: 4px;
 }
 
-/* AI Summary Modal */
-.ai-summary-modal-container {
-    max-width: 500px;
-    padding: 20px;
-    background: var(--surf);
-    border: 1px solid var(--line-hi);
-    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-}
-
-.ai-summary-modal-header {
-    color: var(--text);
-    margin-bottom: 15px;
-}
-
-.ai-summary-modal-content {
-    line-height: 1.6;
-    color: var(--dim);
-}
-
-.ai-summary-modal-footer {
-    margin-top: 20px;
-    text-align: right;
-}
-
-.ai-summary-modal-button-primary {
-    background: var(--blue);
-    color: #fff;
-    border: none;
-    padding: 8px 16px;
-    cursor: pointer;
-    transition: filter 0.2s;
-}
-
-.ai-summary-modal-button-primary:hover {
-    filter: brightness(0.85);
-}
-
-.ai-summary-modal-button-secondary {
-    background: var(--surf-2, #596273);
-    color: #fff;
-    border: none;
-    padding: 8px 16px;
-    cursor: pointer;
-    transition: filter 0.2s;
-}
-
-.ai-summary-modal-button-secondary:hover {
-    filter: brightness(0.85);
-}
-
 /* Confirm Modal (admin delete confirmation) */
 .confirm-modal {
     position: fixed;

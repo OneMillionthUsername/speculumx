@@ -156,7 +156,7 @@ main { grid-area: main; padding: 16px; border: 1px solid var(--line); background
 .content-area { display: flex; flex-direction: column; }
 
 /* ── Buttons ── */
-.btn, .modal-button, #admin-login-cancel, #admin-login-submit, .ai-summary-modal-button-primary, .ai-summary-modal-button-secondary {
+.btn, .modal-button, #admin-login-cancel, #admin-login-submit {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -170,12 +170,12 @@ main { grid-area: main; padding: 16px; border: 1px solid var(--line); background
     text-decoration: underline;
     cursor: pointer;
 }
-.btn-primary, .btn-secondary-theme, .modal-button, #admin-login-submit, .ai-summary-modal-button-primary { background: var(--invert); color: var(--invert-ink); text-decoration: none; }
+.btn-primary, .btn-secondary-theme, .modal-button, #admin-login-submit { background: var(--invert); color: var(--invert-ink); text-decoration: none; }
 .modal-button.secondary { background: var(--surface); color: var(--accent); }
 .btn-outline-danger, .btn-danger { color: var(--danger); }
 .btn-outline-success, .btn-success { color: var(--success); }
 .btn-outline-secondary.active { background: var(--invert); color: var(--invert-ink); }
-:is(.btn, .modal-button, #admin-login-cancel, #admin-login-submit, .ai-summary-modal-button-primary, .ai-summary-modal-button-secondary):hover { background: var(--hover); color: var(--hover-ink); }
+:is(.btn, .modal-button, #admin-login-cancel, #admin-login-submit):hover { background: var(--hover); color: var(--hover-ink); }
 .btn:disabled { color: var(--text-faint); cursor: not-allowed; }
 .btn-sm { min-height: 34px; padding: 4px 12px; font-size: 13px; }
 .btn-group, .navigation, .form-actions, .error-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -234,9 +234,9 @@ a.tag { background: var(--surface); }
 
 /* ── Dialogs ── */
 .modal-overlay, #admin-login-modal.modal, .confirm-modal { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--overlay); }
-.modal-container, #admin-login-modal .modal-content, .confirm-modal .modal-content, .ai-summary-modal-container { width: min(100%, 520px); max-height: 100%; padding: 16px; overflow-y: auto; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+.modal-container, #admin-login-modal .modal-content, .confirm-modal .modal-content { width: min(100%, 520px); max-height: 100%; padding: 16px; overflow-y: auto; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
 #admin-login-modal label { margin-top: 12px; }
-#admin-login-modal .modal-actions, .confirm-modal .modal-actions, .modal-container .modal-footer, .ai-summary-modal-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+#admin-login-modal .modal-actions, .confirm-modal .modal-actions, .modal-container .modal-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 #admin-login-error { display: none; margin-top: 12px; color: var(--danger); }
 .modal-container pre.modal-content { padding: 12px; overflow-x: auto; border: 1px dashed var(--line); font: 14px/1.5 var(--font-code); }
 .modal-container .modal-content { white-space: pre-wrap; }

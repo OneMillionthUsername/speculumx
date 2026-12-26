@@ -13,13 +13,13 @@
 .clippy {
     position: fixed;
     right: 16px;
-    bottom: calc(12px + var(--clippy-lift, 0px));
+    bottom: calc(12px + var(--keyboard-lift, 0px));
     z-index: 91;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     width: min(340px, calc(100vw - 24px));
-    max-height: calc(var(--clippy-room, 100vh) - 24px);
+    max-height: calc(var(--keyboard-room, 100vh) - 24px);
     pointer-events: none;
 }
 .clippy > * { pointer-events: auto; }
