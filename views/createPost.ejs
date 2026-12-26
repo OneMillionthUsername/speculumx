@@ -7,6 +7,7 @@
         extraHead += `<script id="server-post" type="application/json"${typeof nonce !== 'undefined' ? ' nonce="' + String(nonce) + '"' : ''}>${(function(obj){ try { const s = JSON.stringify(obj); return s.replace(/</g,'\\u003c').replace(/-->/g,'--\\u003e'); } catch(e){ return 'null'; } })(post)}<\/script>`;
     }
 %>
+<link rel="stylesheet" href="<%= typeof assetUrl === 'function' ? assetUrl('/assets/css/ai-assistant.css') : '/assets/css/ai-assistant.css' %>">
 
 <div class="container-fluid">
     <div class="row justify-content-center text-center">
@@ -85,18 +86,8 @@
                                     </select>
                                 </div>
                                 <div class="toolbar-group">
-                                    <span class="toolbar-label">AI-Assistent:</span>
-                                    <button type="button" id="ai-improve-btn" class="btn btn-sm btn-outline-primary ai-btn" data-action="improveText" title="Markierten Text oder ganzen Inhalt verbessern">
-                                        ✨ Text verbessern
-                                    </button>
-                                    <button type="button" id="ai-title-btn" class="btn btn-sm btn-outline-primary ai-btn" data-action="generateTitleSuggestions" title="AI-generierte Titel-Vorschläge">
-                                        💡 Titel vorschlagen
-                                    </button>
-                                    <button type="button" id="ai-tags-btn" class="btn btn-sm btn-outline-primary ai-btn" data-action="generateTags" title="Automatische Tag-Generierung">
-                                        🏷️ Tags generieren
-                                    </button>
-                                    <button type="button" id="ai-summary-btn" class="btn btn-sm btn-outline-primary ai-btn" data-action="generateSummary" title="Zusammenfassung erstellen">
-                                        📄 Zusammenfassen
+                                    <button type="button" id="ai-assistant-btn" class="btn btn-sm btn-outline-primary ai-btn" data-action="open-ai-assistant" aria-haspopup="dialog" title="Schreib der KI, was du brauchst">
+                                        ✨ KI-Assistent
                                     </button>
                                 </div>
                                 <div class="toolbar-group">
@@ -109,11 +100,6 @@
                                     </button>
                                     <button type="button" id="clear-draft-btn" class="btn btn-sm btn-outline-warning" data-action="clearDraft">
                                         🗑️ Löschen
-                                    </button>
-                                </div>
-                                <div class="toolbar-group">
-                                    <button type="button" id="show-api-key-setup" class="btn btn-sm btn-outline-success" data-action="showApiKeySetup" title="Google Gemini API-Schlüssel konfigurieren">
-                                        ⚙️ AI Setup
                                     </button>
                                 </div>
                             </div>

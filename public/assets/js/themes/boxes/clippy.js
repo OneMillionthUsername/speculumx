@@ -5,6 +5,7 @@
 
 import { makeApiRequest } from '../../api.js';
 import { closeFloatingMenu } from '../../common.js';
+import { followKeyboard } from '../../ui/followKeyboard.js';
 
 const MAX_QUESTION_LENGTH = 500; // services/clippyService.js
 const MAX_MESSAGES = 9;
@@ -179,19 +180,6 @@ export function createClippy({ canChat = document.documentElement.dataset.clippy
   root.hidden = true;
   document.body.append(root);
   return { root, open, close, ask };
-}
-
-// The keyboard of a phone lies over fixed elements: move up by its height and use only what is left of the window
-function followKeyboard(root) {
-  const viewport = window.visualViewport;
-  if (!viewport) return;
-  const update = () => {
-    root.style.setProperty('--clippy-lift', `${Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop))}px`);
-    root.style.setProperty('--clippy-room', `${Math.round(viewport.height)}px`);
-  };
-  viewport.addEventListener('resize', update);
-  viewport.addEventListener('scroll', update);
-  update();
 }
 
 let clippy = null;

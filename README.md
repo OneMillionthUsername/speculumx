@@ -18,6 +18,7 @@ Moderne Blog-Plattform auf Basis von Node.js, Express 5 und MariaDB mit SSR (EJS
 - Wählbare Themes (`boxes`, `soft`, `radical`)
 - Karten-/Info-Elemente (Cards) inkl. API und SSR-Routen
 - Wöchentlich automatisch erzeugte Card-Entwürfe aus Hacker News und RSS-Feeds (siehe unten)
+- KI-Assistent im Beitragseditor: ein Knopf öffnet ein kleines Fenster, in das man schreibt, was man braucht. Vorschläge für Titel, Tags und Text (Gemini, nur kostenlose Modelle) kommen erst per Knopf ins Formular
 - Untertitel einer Card per Knopf vorschlagen lassen („Mit KI beschreiben“ im Card-Formular): Der Server liest die verlinkte Seite, Gemini (nur kostenlose Modelle) fasst sie zusammen; gespeichert wird erst mit der Card
 - Medien-Upload mit Multer + Dateityp-Prüfung
 - Admin-Login über JWT (Cookie-basiert)
