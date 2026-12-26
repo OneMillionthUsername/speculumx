@@ -54,6 +54,7 @@ end
 ### CSRF Protection
 - Implemented via `@dr.pogodin/csurf` in `utils/csrf.js`.
 - Uses cookie-based tokens (`_csrf`) with `httpOnly`, `sameSite: 'lax'`, and `secure` in production.
+- The `_csrf` cookie is a session cookie without `maxAge`, so forms on a page left open for hours (e.g. logout) keep working.
 - Accepts tokens from headers `x-csrf-token`, `x-xsrf-token`, `csrf-token` or request body `_csrf`.
 - `app.js` mounts `csrfProtection` globally but explicitly skips it for `GET /api/csrf-token` to avoid the token-fetch chicken-and-egg problem.
 - If CSRF validation fails, an early error handler logs minimal diagnostics and returns `403`.
