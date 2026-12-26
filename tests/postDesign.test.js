@@ -154,6 +154,14 @@ describe('admin card list', () => {
     }
   });
 
+  it('shows the actions above the list, so they need no scrolling', () => {
+    const doc = render('adminCards', { cards });
+    const create = doc.querySelector('.navigation a[href="/cards/create"]');
+    const list = doc.querySelector('#cards-admin-list');
+    expect(create.compareDocumentPosition(list) & 4).toBeTruthy(); // 4 = list follows
+    expect(doc.querySelectorAll('.navigation')).toHaveLength(1);
+  });
+
   it('keeps the source link clickable (no stretched title link over the card)', () => {
     const doc = render('adminCards', { cards });
     expect(doc.querySelector('.admin-card .post-link')).toBeNull();

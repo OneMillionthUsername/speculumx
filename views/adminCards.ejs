@@ -11,6 +11,12 @@
 
                 <h2 class="mb-4">Cards verwalten</h2>
 
+                <%# Above the list: it is long, and the actions must not need scrolling %>
+                <nav class="navigation navigation-top mb-4" aria-label="Seiten-Navigation">
+                    <a href="/cards/create" class="btn btn-outline-success">Neue Card erstellen</a>
+                    <a href="/admin" class="btn btn-outline-secondary">Zurück zum Admin-Panel</a>
+                </nav>
+
                 <% if (typeof cards !== 'undefined' && Array.isArray(cards) && cards.length > 0) { %>
                     <div id="cards-admin-list">
                         <% cards.forEach(function(card) { %>
@@ -54,8 +60,4 @@
             </div>
         </div>
     </div>
-    <nav class="navigation mt-4 mb-5" aria-label="Seiten-Navigation">
-        <a href="/cards/create" class="btn btn-outline-success">Neue Card erstellen</a>
-        <a href="/admin" class="btn btn-outline-secondary">Zurück zum Admin-Panel</a>
-    </nav>
 </div>
