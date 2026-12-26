@@ -4,7 +4,7 @@ import { strictLimiter } from '../utils/limiters.js';
 import { authenticateToken, requireAdmin } from '../middleware/authMiddleware.js';
 import { celebrate, Joi, Segments } from 'celebrate';
 import csrfProtection from '../utils/csrf.js';
-import { CardImageException } from '../models/customExceptions.js';
+import { CardImageException, CardTextTooLongException } from '../models/customExceptions.js';
 import logger from '../utils/logger.js';
 import { applySsrNoCache, getSsrAdmin } from '../utils/utils.js';
 import { imageUpload } from '../middleware/uploadMiddleware.js';
@@ -32,9 +32,15 @@ const imgLinkSchema = Joi.alternatives().try(
   Joi.string().pattern(/^\/[^/\0][^\0]*$/),
 );
 
-// ?error= after a failed save: 'image' (the image could not be loaded) or '1' (anything else)
-const errorCode = error => (error instanceof CardImageException ? 'image' : '1');
-const readErrorCode = req => (req.query?.error ? (req.query.error === 'image' ? 'image' : '1') : null);
+// ?error= after a failed save: 'image' (the image could not be loaded), 'long-<field>' (a text is too long)
+// or '1' (anything else)
+const ERROR_CODES = ['image', 'long-title', 'long-subtitle', 'long-link', 'long-img_link'];
+const knownCode = code => (ERROR_CODES.includes(code) ? code : '1');
+function errorCode(error) {
+  if (error instanceof CardImageException) return 'image';
+  return error instanceof CardTextTooLongException ? knownCode(`long-${error.field}`) : '1';
+}
+const readErrorCode = req => (req.query?.error ? knownCode(req.query.error) : null);
 
 /**
  * The image of a submitted card form. `motif` is "auto", a motif id, "original" (the external image that was
@@ -48,7 +54,9 @@ function chosenImage({ title, link, motif, img_link: address }, card = null) {
 
 const cardFormSchema = Joi.object({
   title: Joi.string().min(1).max(255).required(),
-  subtitle: Joi.string().max(500).allow('', null),
+  // The length is checked by cardModel.js, so the form can name the reason. Browsers send line breaks as \r\n,
+  // but count them as one character.
+  subtitle: Joi.string().replace(/\r\n/g, '\n').allow('', null),
   link: Joi.string().uri({ scheme: ['http', 'https'] }).required(),
   motif: Joi.string().valid('auto', 'own', 'original', ...MOTIFS.map(m => m.id)).optional(),
   img_link: imgLinkSchema.allow('', null),

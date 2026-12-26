@@ -53,6 +53,19 @@ describe('DatabaseService queries', () => {
       expect(mockQuery).toHaveBeenCalledWith(expect.stringMatching(/ALTER TABLE cards ADD COLUMN IF NOT EXISTS created_at DATETIME DEFAULT CURRENT_TIMESTAMP/));
     });
 
+    it('widens only the text columns of an older cards table that are too narrow', async () => {
+      const lengths = { title: 255, subtitle: 255, link: 1000, img_link: 2000 };
+      mockQuery.mockReset();
+      mockQuery.mockImplementation(async (sql, params) => (
+        /information_schema\.COLUMNS/.test(sql) && params ? [{ length: lengths[params[0]] }] : {}
+      ));
+
+      await expect(initializeDatabaseSchema()).resolves.toBe(true);
+
+      const changes = mockQuery.mock.calls.map(([sql]) => sql).filter(sql => /ALTER TABLE cards MODIFY/.test(sql));
+      expect(changes).toEqual(['ALTER TABLE cards MODIFY COLUMN subtitle VARCHAR(500) DEFAULT NULL']);
+    });
+
     it('still starts when the column cannot be added', async () => {
       mockQuery.mockReset();
       mockQuery.mockImplementation(async (sql) => {

@@ -352,6 +352,22 @@ export async function initializeDatabaseSchema() {
     } catch (error) {
       logger.error(`Could not add cards.created_at: ${error.message}`);
     }
+    // Card tables from before the current CREATE TABLE can have narrower text columns than the forms allow (a
+    // subtitle may have 500 characters); saving a longer text then fails with "Data too long". Only widens.
+    for (const [column, length, rest] of [['title', 255, 'NOT NULL'], ['subtitle', 500, 'DEFAULT NULL'], ['link', 1000, 'NOT NULL'], ['img_link', 1000, 'NOT NULL']]) {
+      try {
+        const [current] = await conn.query(
+          'SELECT CHARACTER_MAXIMUM_LENGTH AS length FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = \'cards\' AND COLUMN_NAME = ?',
+          [column],
+        );
+        if (current && Number(current.length) < length) {
+          await conn.query(`ALTER TABLE cards MODIFY COLUMN ${column} VARCHAR(${length}) ${rest}`);
+          logger.info(`Cards: column ${column} widened from ${current.length} to ${length} characters`);
+        }
+      } catch (error) {
+        logger.error(`Could not widen cards.${column}: ${error.message}`);
+      }
+    }
     // Card images are drawn now (public/assets/js/shared/cardMotifs.js). The column keeps the address of a replaced
     // external image. Only in the moment it is added, all cards with external images are switched over once; images
     // the admin chooses later are never touched again.

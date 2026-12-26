@@ -11,8 +11,9 @@
                 <% if (typeof isAdmin === 'undefined' || !isAdmin) { %>
                     <div class="alert alert-warning">Nur Admins koennen Cards verwalten.</div>
                 <% } else { %>
+                    <% const tooLong = { 'long-title': 'Der Titel', 'long-subtitle': 'Der Untertitel', 'long-link': 'Der Link', 'long-img_link': 'Die Adresse des Bildes' }; %>
                     <% if (typeof error !== 'undefined' && error) { %>
-                        <div class="alert alert-danger">Card konnte nicht gespeichert werden.<% if (error === 'image') { %> Das Bild ließ sich nicht laden. Bitte eine andere Adresse angeben oder das Bild hochladen.<% } %></div>
+                        <div class="alert alert-danger">Card konnte nicht gespeichert werden.<% if (error === 'image') { %> Das Bild ließ sich nicht laden. Bitte eine andere Adresse angeben oder das Bild hochladen.<% } else if (tooLong[error]) { %> <%= tooLong[error] %> ist zu lang. Bitte kürzen.<% } %></div>
                     <% } %>
                     <form method="POST" action="<%= action %>" id="card-form">
                         <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
@@ -24,7 +25,8 @@
                         </div>
                         <div class="form-group">
                             <label for="subtitle">Untertitel</label>
-                            <textarea class="form-control card-subtitle" id="subtitle" name="subtitle" maxlength="500" rows="4"><%= isEdit && card.subtitle ? card.subtitle : '' %></textarea>
+                            <textarea class="form-control card-subtitle" id="subtitle" name="subtitle" data-max-length="500" aria-describedby="subtitle-error" rows="4"><%= isEdit && card.subtitle ? card.subtitle : '' %></textarea>
+                            <div id="subtitle-error" class="alert alert-danger mt-2" role="alert" hidden></div>
                             <div id="card-describe" class="card-describe" hidden>
                                 <button type="button" id="card-describe-btn" class="btn btn-sm btn-outline-primary ai-btn">✨ Mit KI beschreiben</button>
                                 <button type="button" id="card-describe-undo" class="btn btn-sm btn-outline-secondary" hidden>Vorherigen Text zurückholen</button>

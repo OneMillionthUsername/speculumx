@@ -1,7 +1,22 @@
 import { DatabaseService } from '../databases/mariaDB.js';
 import { Card } from '../models/cardModel.js';
-import { CardControllerException, CardImageException } from '../models/customExceptions.js';
+import { CardControllerException, CardImageException, CardTextTooLongException } from '../models/customExceptions.js';
 import { rehostCardImage } from '../services/cardImageService.js';
+
+// The error of a card that failed the validation; a text that is too long gets its own one
+function validationError(error) {
+  const tooLong = error.details.find(d => d.type === 'string.max');
+  if (tooLong) return new CardTextTooLongException(tooLong.path[0], error);
+  return new CardControllerException('Validation failed: ' + error.details.map(d => d.message).join('; '));
+}
+
+// The error of a card that could not be stored. The columns of an older database can be shorter than the validation allows.
+function saveError(action, error) {
+  if (error instanceof CardImageException) return error;
+  const [, column] = /Data too long for column '(\w+)'/.exec(error.message) ?? [];
+  if (column) return new CardTextTooLongException(column, error);
+  return new CardControllerException(`Error ${action} card: ${error.message}`, error);
+}
 
 /**
  * Erstellt eine neue Karte (Card) nach Validierung der Eingabedaten. Ein externes Bild wird
@@ -10,12 +25,13 @@ import { rehostCardImage } from '../services/cardImageService.js';
  * @param {Object} cardData - Rohdaten für die Karte (title, description, img_link, etc.).
  * @returns {Promise<Card>} Die erstellte und validierte `Card`-Instanz.
  * @throws {CardImageException} Wenn das externe Bild nicht geladen werden kann.
+ * @throws {CardTextTooLongException} Wenn ein Text zu lang ist.
  * @throws {CardControllerException} Wenn die Validierung oder DB-Operation fehlschlägt.
  */
 const createCard = async (cardData) => {
   const { error, value } = Card.validate(cardData);
   if (error) {
-    throw new CardControllerException('Validation failed: ' + error.details.map(d => d.message).join('; '));
+    throw validationError(error);
   }
   try {
     value.img_link = await rehostCardImage(value.img_link);
@@ -24,8 +40,7 @@ const createCard = async (cardData) => {
     const created = result && result.card ? result.card : result;
     return new Card(created);
   } catch (error) {
-    if (error instanceof CardImageException) throw error;
-    throw new CardControllerException(`Error creating card: ${error.message}`, error);
+    throw saveError('creating', error);
   }
 };
 /**
@@ -147,15 +162,14 @@ const updateCard = async (id, cardData) => {
   }
   const { error, value } = Card.validate({ ...cardData, id });
   if (error) {
-    throw new CardControllerException('Validation failed: ' + error.details.map(d => d.message).join('; '));
+    throw validationError(error);
   }
   try {
     value.img_link = await rehostCardImage(value.img_link);
     await DatabaseService.updateCard(id, value);
     return new Card({ ...value, id });
   } catch (err) {
-    if (err instanceof CardImageException) throw err;
-    throw new CardControllerException(`Error updating card: ${err.message}`, err);
+    throw saveError('updating', err);
   }
 };
 
